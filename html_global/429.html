@@ -1,0 +1,141 @@
+<!-- 429 Too Many Requests -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Слишком много запросов - HAWK</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #eef1f5; color: #1c3d5a;
+    height: 100vh; overflow: hidden;
+    display: flex; flex-direction: column;
+}
+header {
+    padding: 20px 40px; display: flex;
+    align-items: center; justify-content: space-between;
+    font-size: 14px; text-transform: uppercase; letter-spacing: 1px;
+}
+.logo-hawk {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 22px; font-weight: 900; color: #2563eb;
+    letter-spacing: 2px; text-transform: uppercase;
+    font-family: 'Arial Black', Impact, sans-serif;
+}
+.logo-icon { display: flex; gap: 2px; align-items: center; }
+.logo-icon span {
+    display: block; width: 0; height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-bottom: 10px solid #2563eb;
+}
+.logo-icon span:first-child { transform: rotate(-30deg); }
+.logo-icon span:last-child { transform: rotate(30deg); }
+.error-wrapper {
+    flex: 1; display: flex;
+    align-items: center; justify-content: center;
+    padding: 20px; position: relative;
+}
+.error-card {
+    background: #ffffff; border-radius: 6px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    max-width: 520px; width: 100%;
+    padding: 50px 40px; text-align: center;
+    position: relative; overflow: hidden;
+}
+.error-card::before {
+    content: ''; display: block; height: 4px;
+    background: #ef4444; position: absolute;
+    top: 0; left: 0; right: 0;
+}
+.error-code {
+    font-size: 96px; font-weight: 900;
+    color: #2563eb; line-height: 1;
+    font-family: 'Arial Black', Impact, sans-serif;
+    letter-spacing: -4px; margin-bottom: 10px;
+}
+.error-card.warn::before { background: #f59e0b; }
+.error-card.warn .error-code { color: #f59e0b; }
+.error-title {
+    font-size: 20px; font-weight: 800;
+    text-transform: uppercase; color: #0f172a;
+    letter-spacing: 1px; margin-bottom: 10px;
+}
+.error-text {
+    font-size: 14px; color: #64748b;
+    line-height: 1.6; margin-bottom: 20px;
+}
+.error-tech {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 4px;
+    padding: 12px 16px;
+    text-align: left;
+    font-family: monospace;
+    font-size: 11px;
+    color: #64748b;
+    line-height: 1.6;
+    margin-bottom: 24px;
+    word-break: break-all;
+}
+.error-tech .tech-label {
+    color: #94a3b8;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 9px;
+    margin-right: 6px;
+}
+.error-actions {
+    display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+}
+.btn {
+    display: inline-block; padding: 12px 24px;
+    font-size: 12px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 1px;
+    border-radius: 4px; text-decoration: none;
+    transition: background 0.2s, border-color 0.2s;
+    cursor: pointer; border: none;
+}
+.btn-primary { background: #2563eb; color: white; }
+.btn-primary:hover { background: #1d4ed8; }
+.btn-outline {
+    background: transparent; color: #1c3d5a;
+    border: 1px solid #cbd5e1;
+}
+.btn-outline:hover { background: #f1f5f9; border-color: #94a3b8; }
+</style>
+</head>
+<body>
+<header>
+<div class="logo-hawk">
+<div class="logo-icon"><span></span><span></span></div>
+HAWK
+</div>
+<span style="color:#94a3b8; font-weight:600; font-size:12px;">ГЛОБАЛЬНЫЙ РЫНОК</span>
+</header>
+
+<div class="error-wrapper">
+<div class="error-card warn">
+<div class="error-code">429</div>
+<div class="error-title">Слишком много запросов</div>
+<p class="error-text">
+    Превышен лимит обращений к серверу. Подождите немного
+    и повторите попытку. Лимит сбрасывается автоматически.
+</p>
+<div class="error-tech">
+<div><span class="tech-label">Код:</span>TOO_MANY_REQUESTS</div>
+<div><span class="tech-label">ID:</span><!-- ERROR_ID --></div>
+<div><span class="tech-label">Время:</span><!-- ERROR_TIME --></div>
+<!-- ERROR_DETAIL -->
+</div>
+<div class="error-actions">
+<a href="/" class="btn btn-primary">На главную</a>
+<a href="javascript:history.back()" class="btn btn-outline">Назад</a>
+</div>
+</div>
+</div>
+</body>
+</html>

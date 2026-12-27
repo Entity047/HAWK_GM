@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Новый товар · Самозанятый - HAWK</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#eef1f5;color:#1c3d5a;min-height:100vh;display:flex;flex-direction:column}
+header{background:#eef1f5;padding:15px 40px;display:flex;align-items:center;justify-content:space-between;font-size:14px;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid #d1d5db;flex-shrink:0;position:sticky;top:0;z-index:20}
+.header-left{display:flex;align-items:center;gap:20px;font-weight:bold}
+.logo-hawk{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:900;color:#2563eb;letter-spacing:2px;text-transform:uppercase;font-family:'Arial Black',Impact,sans-serif}
+.logo-icon{display:flex;gap:2px;align-items:center}
+.logo-icon span{display:block;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:10px solid #2563eb}
+.logo-icon span:first-child{transform:rotate(-30deg)}
+.logo-icon span:last-child{transform:rotate(30deg)}
+.nav-links{display:flex;gap:30px;margin-left:20px}
+.nav-links a{text-decoration:none;color:#1c3d5a;font-weight:600;opacity:.6;transition:opacity .2s}
+.nav-links a:hover,.nav-links a.active{opacity:1;color:#2563eb}
+.header-right{display:flex;align-items:center;gap:20px;font-weight:600}
+.header-right a{text-decoration:none;color:#2563eb;font-weight:600}
+.seller-badge{background:#dcfce7;color:#16a34a;padding:4px 10px;border-radius:3px;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+
+.main-layout{display:flex;flex:1;padding:30px 40px 60px;gap:40px;max-width:1280px;margin:0 auto;width:100%}
+
+.sidebar{width:300px;flex-shrink:0;position:relative}
+.sidebar::before{content:'';position:absolute;left:-20px;top:0;width:4px;height:80px;background:#ef4444}
+.sidebar h1{font-size:22px;margin-bottom:20px;text-transform:uppercase;color:#0f172a;letter-spacing:1px;font-weight:900}
+.sidebar p{font-size:13px;line-height:1.6;margin-bottom:14px;color:#475569;text-align:justify}
+.info-block{background:#fff;border-radius:6px;padding:16px;margin-bottom:12px;border-left:3px solid #16a34a;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+.info-block h4{font-size:11px;font-weight:800;text-transform:uppercase;color:#0f172a;margin-bottom:5px;letter-spacing:.5px;display:flex;align-items:center;gap:6px}
+.info-block h4 .dot{width:6px;height:6px;background:#16a34a;border-radius:50%}
+.info-block p{font-size:12px;color:#64748b;margin:0;line-height:1.5;text-align:left}
+
+.stepper{margin-top:30px}
+.step-item{display:flex;align-items:flex-start;gap:12px;margin-bottom:20px}
+.step-num{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:#e2e8f0;color:#64748b;border:2px solid #cbd5e1;transition:all .3s}
+.step-item.active .step-num{background:#2563eb;color:#fff;border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.15)}
+.step-item.done .step-num{background:#10b981;color:#fff;border-color:#10b981}
+.step-text{font-size:13px;font-weight:600;color:#64748b;padding-top:5px}
+.step-item.active .step-text{color:#0f172a;font-weight:800}
+.step-item.done .step-text{color:#10b981}
+.step-desc{display:block;font-size:11px;color:#94a3b8;font-weight:400;margin-top:2px}
+
+.wizard{flex:1;min-width:0}
+.wizard-progress{display:flex;align-items:center;margin-bottom:30px;background:#fff;padding:16px 24px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.04);border-top:3px solid #ef4444}
+.progress-step{flex:1;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px}
+.progress-step.active{color:#2563eb}
+.progress-step.done{color:#10b981}
+.progress-bullet{width:22px;height:22px;border-radius:50%;background:#e2e8f0;color:#64748b;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0}
+.progress-step.active .progress-bullet{background:#2563eb;color:#fff}
+.progress-step.done .progress-bullet{background:#10b981;color:#fff}
+.progress-line{flex:1;height:2px;background:#e2e8f0;margin:0 8px;max-width:60px}
+.progress-line.done{background:#10b981}
+
+.step-panel{display:none}
+.step-panel.active{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.panel-card{background:#fff;border-radius:6px;padding:30px;box-shadow:0 4px 14px rgba(0,0,0,.06);position:relative;overflow:hidden}
+.panel-card::before{content:'';display:block;height:4px;background:#ef4444;position:absolute;top:0;left:0;right:0}
+.panel-title{font-size:20px;font-weight:900;text-transform:uppercase;color:#0f172a;letter-spacing:1px;margin-bottom:6px}
+.panel-sub{font-size:12px;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:25px}
+
+.form-section{margin-bottom:30px}
+.form-section-title{font-size:13px;font-weight:800;text-transform:uppercase;color:#1c3d5a;letter-spacing:1px;margin-bottom:15px;padding-bottom:8px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:8px}
+.form-section-title::before{content:'';width:3px;height:14px;background:#ef4444;border-radius:1px}
+.input-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.input-group{display:flex;flex-direction:column;gap:5px;margin-bottom:16px}
+.input-group label{font-size:10px;color:#64748b;text-transform:uppercase;font-weight:700;letter-spacing:.5px}
+.input-group label .req{color:#ef4444}
+.input-group input,.input-group select,.input-group textarea{padding:12px;border:1px solid #cbd5e1;border-radius:4px;font-size:14px;color:#1e293b;background:#f8fafc;outline:none;font-family:inherit;transition:border-color .2s,background .2s;width:100%}
+.input-group input:focus,.input-group select:focus,.input-group textarea:focus{border-color:#2563eb;background:#fff;box-shadow:0 0 0 2px rgba(37,99,235,.1)}
+.input-group textarea{resize:vertical;min-height:100px}
+.input-hint{font-size:10px;color:#94a3b8;margin-top:2px}
+
+.photo-dropzone{border:2px dashed #cbd5e1;border-radius:6px;padding:24px;text-align:center;cursor:pointer;transition:all .2s;background:#fff;position:relative}
+.photo-dropzone:hover{border-color:#2563eb;background:#eff6ff}
+.photo-dropzone.dragover{border-color:#2563eb;background:#eff6ff}
+.photo-dropzone input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.photo-dropzone-icon{font-size:32px;color:#94a3b8;margin-bottom:8px}
+.photo-dropzone-text{font-size:13px;color:#64748b}
+.photo-dropzone-text strong{color:#2563eb;font-weight:700}
+.photo-formats{font-size:10px;color:#94a3b8;margin-top:6px;text-transform:uppercase;letter-spacing:.5px}
+.photo-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-top:12px}
+.photo-thumb{position:relative;aspect-ratio:1/1;border-radius:6px;background:#f1f5f9;background-size:cover;background-position:center;border:1px solid #e2e8f0}
+.photo-thumb .remove{position:absolute;top:4px;right:4px;width:22px;height:22px;background:rgba(239,68,68,.95);color:#fff;border:none;border-radius:50%;cursor:pointer;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center}
+
+.doc-list{display:flex;flex-direction:column;gap:16px}
+.doc-item{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:6px;padding:16px;transition:border-color .2s,background .2s}
+.doc-item.has-file{background:#f0fdf4;border:1px solid #86efac}
+.doc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+.doc-name{font-size:13px;font-weight:800;color:#0f172a;margin-bottom:2px;text-transform:uppercase;letter-spacing:.3px}
+.doc-hint{font-size:11px;color:#64748b;line-height:1.4}
+.doc-badge{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;padding:3px 8px;border-radius:3px;flex-shrink:0}
+.doc-badge.req{background:#fee2e2;color:#b91c1c}
+.doc-badge.opt{background:#e0e7ff;color:#3730a3}
+.doc-badge.ok{background:#d1fae5;color:#047857}
+
+.dropzone{border:2px dashed #cbd5e1;border-radius:6px;padding:18px;text-align:center;cursor:pointer;transition:all .2s;background:#fff;position:relative}
+.dropzone:hover{border-color:#2563eb;background:#eff6ff}
+.dropzone.dragover{border-color:#2563eb;background:#eff6ff}
+.dropzone input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.dropzone-icon{font-size:22px;color:#94a3b8;margin-bottom:4px}
+.dropzone-text{font-size:12px;color:#64748b}
+.dropzone-text strong{color:#2563eb;font-weight:700}
+.dropzone-formats{font-size:10px;color:#94a3b8;margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
+
+.files-preview{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.file-chip{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#fff;border-radius:4px;border:1px solid #e2e8f0;font-size:12px}
+.file-thumb{width:36px;height:36px;border-radius:3px;background:#f1f5f9;background-size:cover;background-position:center;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#64748b}
+.file-thumb.pdf{background:#fee2e2;color:#b91c1c}
+.file-info{flex:1;min-width:0}
+.file-name{font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-size{font-size:10px;color:#94a3b8}
+.file-remove{background:none;border:none;color:#94a3b8;cursor:pointer;font-size:18px;line-height:1;padding:4px 8px;transition:color .2s}
+.file-remove:hover{color:#ef4444}
+
+/* Плашка "уже проверено" */
+.verified-notice{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:6px;padding:14px 16px;margin-bottom:16px;display:flex;align-items:flex-start;gap:12px}
+.verified-notice-icon{width:24px;height:24px;border-radius:50%;background:#10b981;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0}
+.verified-notice-text{font-size:12px;line-height:1.5;color:#065f46}
+.verified-notice-text strong{font-weight:800;display:block;margin-bottom:2px;text-transform:uppercase;letter-spacing:.3px;font-size:11px}
+
+.actions{display:flex;justify-content:space-between;align-items:center;margin-top:30px;padding-top:20px;border-top:1px solid #e2e8f0;gap:12px}
+.btn{padding:13px 26px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;border-radius:4px;cursor:pointer;border:none;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:#2563eb;color:#fff}
+.btn-primary:hover:not(:disabled){background:#1d4ed8}
+.btn-primary:disabled{background:#cbd5e1;color:#94a3b8;cursor:not-allowed}
+.btn-outline{background:transparent;color:#475569;border:1px solid #cbd5e1}
+.btn-outline:hover{background:#f1f5f9;border-color:#94a3b8}
+
+.review-section{background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:18px 20px;margin-bottom:16px}
+.review-title{font-size:12px;font-weight:800;text-transform:uppercase;color:#1c3d5a;letter-spacing:.8px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.review-title .edit-link{font-size:11px;color:#2563eb;cursor:pointer;font-weight:700;text-transform:none;letter-spacing:0}
+.review-title .edit-link:hover{text-decoration:underline}
+.review-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px dashed #e2e8f0}
+.review-row:last-child{border-bottom:none}
+.review-row .label{color:#64748b}
+.review-row .value{color:#0f172a;font-weight:600;text-align:right;max-width:60%;word-break:break-word}
+.review-files{display:flex;flex-direction:column;gap:8px}
+.review-file{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#fff;border-radius:4px;border:1px solid #e2e8f0;font-size:12px}
+.review-file .file-check{width:20px;height:20px;border-radius:50%;background:#10b981;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0}
+.review-file.optional .file-check{background:#cbd5e1;color:#64748b}
+
+.checklist{display:flex;flex-direction:column;gap:10px;margin-top:15px}
+.check-item{display:flex;align-items:flex-start;gap:10px;font-size:12px;line-height:1.5;color:#475569;padding:10px 12px;background:#f8fafc;border-radius:4px;border-left:3px solid #2563eb}
+.check-item::before{content:'!';color:#2563eb;font-weight:800;flex-shrink:0}
+.check-item.good{background:#ecfdf5;border-left-color:#10b981}
+.check-item.good::before{content:'✓';color:#10b981}
+.check-item.warn{background:#fef3c7;border-left-color:#f59e0b}
+.check-item.warn::before{color:#f59e0b}
+
+.consent{display:flex;align-items:flex-start;gap:10px;margin-top:20px;font-size:12px;line-height:1.5;color:#475569;background:#f1f5f9;padding:14px;border-radius:4px;border:1px solid #e2e8f0}
+.consent input[type="checkbox"]{margin-top:2px;width:16px;height:16px;accent-color:#2563eb;flex-shrink:0;cursor:pointer}
+.consent label{cursor:pointer}
+
+@media(max-width:900px){
+.main-layout{flex-direction:column;padding:20px;gap:20px}
+.sidebar{width:100%}
+.sidebar::before{display:none}
+.stepper{display:flex;gap:12px;margin-top:20px;overflow-x:auto;padding-bottom:8px}
+.step-item{flex-direction:column;align-items:center;text-align:center;margin-bottom:0;min-width:80px}
+.step-text{font-size:11px}
+.wizard-progress{padding:12px 16px}
+.progress-step span:not(.progress-bullet){display:none}
+.panel-card{padding:20px}
+.input-row{grid-template-columns:1fr}
+.actions{flex-direction:column-reverse;align-items:stretch}
+.btn{justify-content:center}
+.nav-links{display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="header-left">
+<div class="logo-hawk"><div class="logo-icon"><span></span><span></span></div>HAWK</div>
+<div class="nav-links">
+<a href="/about_us">О НАС</a>
+<a href="/forum">ФОРУМ</a>
+<a href="/marketplace" class="active">МАГАЗИН</a>
+<a href="/auction">АУКЦИОН</a>
+<a href="/topup">ПОПОЛНЕНИЕ</a>
+<a href="/support">ПОДДЕРЖКА</a>
+</div>
+</div>
+<div class="header-right">
+<span class="seller-badge">САМОЗАНЯТЫЙ</span>
+<a href="/profile">ПРОФИЛЬ</a>
+</div>
+</header>
+
+<div class="main-layout">
+
+<aside class="sidebar">
+<h1>Новый товар</h1>
+<p>Вы добавляете товар как <strong>самозанятый (НПД)</strong>. Статус НПД и происхождение товара уже подтверждены при регистрации продавца — повторно загружать их не нужно.</p>
+<p>Требуются только документы на сам товар, и только если они применимы к вашей категории.</p>
+
+<div class="info-block">
+<h4><span class="dot"></span>Уже проверено</h4>
+<p>Статус НПД и происхождение товара подтверждены при регистрации продавца.</p>
+</div>
+<div class="info-block">
+<h4><span class="dot"></span>Опционально</h4>
+<p>Сертификат, отказное письмо, «Честный знак», руководство — если применимо к товару.</p>
+</div>
+<div class="info-block">
+<h4><span class="dot"></span>Публикация</h4>
+<p>Товар появится в магазине сразу после отправки. Документы на товар видны только вам и модераторам.</p>
+</div>
+
+<div class="stepper" id="stepper">
+<div class="step-item active" data-step="1"><div class="step-num">1</div><div class="step-text">Товар<span class="step-desc">Название, цена, фото</span></div></div>
+<div class="step-item" data-step="2"><div class="step-num">2</div><div class="step-text">Документы<span class="step-desc">Сертификат, инструкция</span></div></div>
+<div class="step-item" data-step="3"><div class="step-num">3</div><div class="step-text">Проверка<span class="step-desc">Финальное подтверждение</span></div></div>
+</div>
+</aside>
+
+<main class="wizard">
+
+<div class="wizard-progress">
+<div class="progress-step active" data-step="1"><span class="progress-bullet">1</span><span>Товар</span></div>
+<div class="progress-line" data-line="1"></div>
+<div class="progress-step" data-step="2"><span class="progress-bullet">2</span><span>Документы</span></div>
+<div class="progress-line" data-line="2"></div>
+<div class="progress-step" data-step="3"><span class="progress-bullet">3</span><span>Проверка</span></div>
+</div>
+
+<!-- ШАГ 1 -->
+<div class="step-panel active" data-panel="1">
+<div class="panel-card">
+<div class="panel-title">Шаг 1 · Данные товара</div>
+<div class="panel-sub">Самозанятый (НПД) · Документы продавца уже проверены</div>
+
+<form id="form-product" onsubmit="return false;">
+<div class="form-section">
+<div class="form-section-title">Основное</div>
+<div class="input-group">
+<label>Название товара <span class="req">*</span></label>
+<input type="text" id="p-name" placeholder="Видеокарта HAWK Quantum, 16 ГБ GDDR7" required maxlength="120">
+<span class="input-hint">До 120 символов</span>
+</div>
+<div class="input-row">
+<div class="input-group">
+<label>Категория <span class="req">*</span></label>
+<select id="p-category" required>
+<option value="">— выберите —</option>
+<option value="electronics">Электроника</option>
+<option value="computers">Компьютеры и комплектующие</option>
+<option value="wearables">Носимая электроника</option>
+<option value="accessories">Аксессуары</option>
+<option value="clothing">Одежда и обувь</option>
+<option value="cosmetics">Косметика и парфюмерия</option>
+<option value="other">Другое</option>
+</select>
+</div>
+<div class="input-group">
+<label>Цена, $ <span class="req">*</span></label>
+<input type="number" id="p-price" placeholder="10625" min="1" max="1000000" step="1" required>
+</div>
+</div>
+<div class="input-row">
+<div class="input-group">
+<label>Старая цена, $</label>
+<input type="number" id="p-old-price" placeholder="12500" min="0" max="1000000" step="1">
+<span class="input-hint">Для скидки</span>
+</div>
+<div class="input-group">
+<label>Количество в наличии <span class="req">*</span></label>
+<input type="number" id="p-limit" placeholder="3" min="1" max="10000" step="1" value="3" required>
+</div>
+</div>
+</div>
+
+<div class="form-section">
+<div class="form-section-title">Описание</div>
+<div class="input-group">
+<label>Краткое описание (tagline) <span class="req">*</span></label>
+<input type="text" id="p-tagline" placeholder="Флагманская видеокарта с поддержкой нейросетей" maxlength="200" required>
+</div>
+<div class="input-group">
+<label>Полное описание <span class="req">*</span></label>
+<textarea id="p-description" placeholder="Подробное описание характеристик..." maxlength="2000" required></textarea>
+</div>
+</div>
+
+<div class="form-section">
+<div class="form-section-title">Фотографии</div>
+<div class="photo-dropzone" id="photo-dropzone">
+<input type="file" accept=".jpg,.jpeg,.png" multiple id="photo-input">
+<div class="photo-dropzone-icon">↑</div>
+<div class="photo-dropzone-text"><strong>Загрузите фото</strong> или перетащите</div>
+<div class="photo-formats">JPG · PNG · до 20 МБ · до 5 файлов</div>
+</div>
+<div class="photo-preview" id="photo-preview"></div>
+</div>
+</form>
+
+<div class="actions">
+<span></span>
+<button class="btn btn-primary" id="btn-next-1">Далее →</button>
+</div>
+</div>
+</div>
+
+<!-- ШАГ 2 -->
+<div class="step-panel" data-panel="2">
+<div class="panel-card">
+<div class="panel-title">Шаг 2 · Документы на товар</div>
+<div class="panel-sub">Самозанятый (НПД) · Все документы опциональны</div>
+
+<div class="verified-notice">
+<div class="verified-notice-icon">✓</div>
+<div class="verified-notice-text">
+<strong>Документы продавца уже проверены</strong>
+Справка НПД и подтверждение происхождения товара были загружены при регистрации продавца. Повторно их загружать не нужно.
+</div>
+</div>
+
+<div class="doc-list" id="doc-list"></div>
+
+<div class="actions">
+<button class="btn btn-outline" id="btn-back-2">← Назад</button>
+<button class="btn btn-primary" id="btn-next-2">Далее →</button>
+</div>
+</div>
+</div>
+
+<!-- ШАГ 3 -->
+<div class="step-panel" data-panel="3">
+<div class="panel-card">
+<div class="panel-title">Шаг 3 · Проверка</div>
+<div class="panel-sub">Проверьте всё перед отправкой</div>
+
+<div id="review-content"></div>
+<div class="checklist" id="checklist"></div>
+
+<div class="consent">
+<input type="checkbox" id="consent" required>
+<label for="consent">Я подтверждаю, что товар соответствует заявленным характеристикам, документы подлинные, и даю согласие на проверку комплаенсом HAWK. Ложные сведения влекут блокировку аккаунта.</label>
+</div>
+
+<div class="actions">
+<button class="btn btn-outline" id="btn-back-3">← Назад</button>
+<button class="btn btn-primary" id="btn-submit" disabled>Опубликовать товар</button>
+</div>
+</div>
+</div>
+
+</main>
+</div>
+
+<script>
+/* ============================================================
+   КОНФИГ: только документы на товар. Все опциональны.
+   НПД и происхождение — уже загружены при регистрации продавца.
+   ============================================================ */
+const MAX_FILE_SIZE = 20 * 1024 * 1024;
+const ALLOWED_IMAGE = ['image/jpeg','image/png','image/jpg'];
+const ALLOWED_DOC = ['application/pdf','image/jpeg','image/png','image/jpg'];
+const MAX_PHOTOS = 5;
+
+const DOCS = [
+{ id:'certificate', name:'Сертификат / декларация соответствия', hint:'Если товар подлежит обязательной сертификации — PDF или чёткое фото', required:false, multiple:true, maxFiles:5 },
+{ id:'refusal', name:'Отказное письмо', hint:'Если товар не подлежит обязательной сертификации — PDF с печатью', required:false, multiple:false, maxFiles:1 },
+{ id:'chestny_znak', name:'Регистрация в «Честный знак»', hint:'Скриншот для маркированных категорий (одежда, обувь, парфюмерия)', required:false, multiple:false, maxFiles:1 },
+{ id:'manual', name:'Руководство по эксплуатации / инструкция', hint:'PDF-инструкция для покупателя. Повышает доверие к товару', required:false, multiple:true, maxFiles:3 },
+];
+
+/* ============================================================
+   СОСТОЯНИЕ
+   ============================================================ */
+const state = { step:1, photos:[], files:{}, productData:{} };
+
+/* ============================================================
+   УТИЛИТЫ
+   ============================================================ */
+function formatSize(b){if(b<1024)return b+' B';if(b<1048576)return (b/1024).toFixed(1)+' KB';return (b/1048576).toFixed(2)+' MB'}
+function isValidFile(file,allowed){
+const ext='.'+file.name.split('.').pop().toLowerCase();
+const okType=allowed.includes(file.type)||['.jpg','.jpeg','.png','.pdf'].includes(ext);
+if(!okType)return {ok:false,error:'Неподдерживаемый формат (JPG, PNG, PDF)'};
+if(file.size>MAX_FILE_SIZE)return {ok:false,error:'Файл больше 20 МБ ('+formatSize(file.size)+')'};
+return {ok:true};
+}
+
+/* ============================================================
+   НАВИГАЦИЯ
+   ============================================================ */
+function goToStep(n){
+state.step=n;
+document.querySelectorAll('.step-panel').forEach(p=>p.classList.toggle('active',parseInt(p.dataset.panel)===n));
+document.querySelectorAll('.progress-step').forEach(s=>{const step=parseInt(s.dataset.step);s.classList.toggle('active',step===n);s.classList.toggle('done',step<n)});
+document.querySelectorAll('.progress-line').forEach(l=>{const line=parseInt(l.dataset.line);l.classList.toggle('done',line<n)});
+document.querySelectorAll('#stepper .step-item').forEach(s=>{const step=parseInt(s.dataset.step);s.classList.toggle('active',step===n);s.classList.toggle('done',step<n)});
+window.scrollTo({top:0,behavior:'smooth'});
+if(n===3)buildReview();
+}
+
+/* ============================================================
+   ШАГ 1 — ФОТО
+   ============================================================ */
+const photoDropzone=document.getElementById('photo-dropzone');
+const photoInput=document.getElementById('photo-input');
+const photoPreview=document.getElementById('photo-preview');
+
+photoDropzone.addEventListener('click',e=>{if(e.target.tagName!=='INPUT')photoInput.click()});
+photoDropzone.addEventListener('dragover',e=>{e.preventDefault();photoDropzone.classList.add('dragover')});
+photoDropzone.addEventListener('dragleave',()=>photoDropzone.classList.remove('dragover'));
+photoDropzone.addEventListener('drop',e=>{e.preventDefault();photoDropzone.classList.remove('dragover');handlePhotos(Array.from(e.dataTransfer.files))});
+photoInput.addEventListener('change',()=>{handlePhotos(Array.from(photoInput.files));photoInput.value=''});
+
+function handlePhotos(files){
+const errors=[];
+for(const file of files){
+const check=isValidFile(file,ALLOWED_IMAGE);
+if(!check.ok){errors.push(file.name+': '+check.error);continue}
+if(state.photos.length>=MAX_PHOTOS){errors.push('Максимум '+MAX_PHOTOS+' фото');break}
+state.photos.push(file);
+}
+renderPhotos();
+if(errors.length)alert('Ошибки:\n\n'+errors.join('\n'));
+}
+
+function renderPhotos(){
+photoPreview.innerHTML=state.photos.map((f,i)=>{
+const url=URL.createObjectURL(f);
+return `<div class="photo-thumb" style="background-image:url('${url}')"><button type="button" class="remove" data-idx="${i}" title="Удалить">×</button></div>`;
+}).join('');
+photoPreview.querySelectorAll('.remove').forEach(btn=>{
+btn.addEventListener('click',()=>{state.photos.splice(parseInt(btn.dataset.idx),1);renderPhotos()});
+});
+}
+
+/* ============================================================
+   ШАГ 1 → 2
+   ============================================================ */
+document.getElementById('btn-next-1').addEventListener('click',()=>{
+const name=document.getElementById('p-name').value.trim();
+const category=document.getElementById('p-category').value;
+const price=document.getElementById('p-price').value;
+const oldPrice=document.getElementById('p-old-price').value;
+const limit=document.getElementById('p-limit').value;
+const tagline=document.getElementById('p-tagline').value.trim();
+const description=document.getElementById('p-description').value.trim();
+
+if(!name||!category||!price||!tagline||!description){alert('Заполните все обязательные поля');return}
+if(state.photos.length===0){alert('Загрузите хотя бы одно фото');return}
+if(Number(price)<1||Number(price)>1000000){alert('Цена: 1–1 000 000 $');return}
+if(Number(oldPrice)>0&&Number(oldPrice)<=Number(price)){alert('Старая цена должна быть больше текущей');return}
+
+state.productData={name,category,price:Number(price),oldPrice:oldPrice?Number(oldPrice):null,limit:Number(limit),tagline,description};
+renderDocuments();
+goToStep(2);
+});
+
+document.getElementById('btn-back-2').addEventListener('click',()=>goToStep(1));
+
+/* ============================================================
+   ШАГ 2 — ДОКУМЕНТЫ
+   ============================================================ */
+function renderDocuments(){
+const container=document.getElementById('doc-list');
+container.innerHTML=DOCS.map(doc=>{
+const files=state.files[doc.id]||[];
+const hasFile=files.length>0;
+const reqBadge=doc.required?'<span class="doc-badge req">Обязательно</span>':'<span class="doc-badge opt">Опционально</span>';
+const okBadge=hasFile&&doc.required?'<span class="doc-badge ok">✓ Загружено</span>':'';
+return `<div class="doc-item ${hasFile?'has-file':''}" data-doc-id="${doc.id}">
+<div class="doc-head"><div><div class="doc-name">${doc.name}</div><div class="doc-hint">${doc.hint}</div></div><div style="display:flex;gap:6px;flex-shrink:0">${okBadge}${reqBadge}</div></div>
+<div class="dropzone" data-doc-id="${doc.id}">
+<input type="file" accept=".jpg,.jpeg,.png,.pdf" ${doc.multiple?'multiple':''} data-doc-id="${doc.id}">
+<div class="dropzone-icon">↑</div>
+<div class="dropzone-text"><strong>Выберите файл</strong> или перетащите</div>
+<div class="dropzone-formats">JPG · PNG · PDF · до 20 МБ${doc.multiple?' · до '+doc.maxFiles+' файлов':''}</div>
+</div>
+<div class="files-preview" data-preview-id="${doc.id}">${files.map((f,i)=>renderFileChip(doc.id,f,i)).join('')}</div>
+</div>`;
+}).join('');
+
+container.querySelectorAll('.dropzone').forEach(dz=>{
+const input=dz.querySelector('input[type="file"]');
+const docId=dz.dataset.docId;
+dz.addEventListener('click',e=>{if(e.target.tagName!=='INPUT')input.click()});
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('dragover')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('dragover'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('dragover');handleDocFiles(docId,Array.from(e.dataTransfer.files))});
+input.addEventListener('change',()=>{handleDocFiles(docId,Array.from(input.files));input.value=''});
+});
+}
+
+function renderFileChip(docId,file,index){
+const isPdf=file.type==='application/pdf';
+let thumbStyle='',thumbContent=isPdf?'PDF':'IMG',thumbClass=isPdf?'pdf':'';
+if(!isPdf){thumbStyle=`background-image:url('${URL.createObjectURL(file)}');`;thumbContent=''}
+return `<div class="file-chip">
+<div class="file-thumb ${thumbClass}" style="${thumbStyle}">${thumbContent}</div>
+<div class="file-info"><div class="file-name" title="${file.name}">${file.name}</div><div class="file-size">${formatSize(file.size)}</div></div>
+<button type="button" class="file-remove" data-doc-id="${docId}" data-file-index="${index}">×</button>
+</div>`;
+}
+
+function handleDocFiles(docId,files){
+const doc=DOCS.find(d=>d.id===docId);
+if(!doc)return;
+const current=state.files[docId]||[];
+const errors=[],accepted=[];
+for(const file of files){
+const check=isValidFile(file,ALLOWED_DOC);
+if(!check.ok){errors.push(file.name+': '+check.error);continue}
+accepted.push(file);
+}
+let next=[...current,...accepted];
+if(next.length>doc.maxFiles){errors.push('Максимум '+doc.maxFiles);next=next.slice(0,doc.maxFiles)}
+state.files[docId]=next;
+refreshDocItem(docId);
+if(errors.length)alert('Ошибки:\n\n'+errors.join('\n'));
+}
+
+function refreshDocItem(docId){
+const item=document.querySelector(`.doc-item[data-doc-id="${docId}"]`);
+if(!item)return;
+const files=state.files[docId]||[];
+const preview=item.querySelector(`[data-preview-id="${docId}"]`);
+const doc=DOCS.find(d=>d.id===docId);
+preview.innerHTML=files.map((f,i)=>renderFileChip(docId,f,i)).join('');
+const hasFile=files.length>0;
+item.classList.toggle('has-file',hasFile);
+const headBadges=item.querySelector('.doc-head > div:last-child');
+const reqBadge=doc.required?'<span class="doc-badge req">Обязательно</span>':'<span class="doc-badge opt">Опционально</span>';
+const okBadge=hasFile&&doc.required?'<span class="doc-badge ok">✓ Загружено</span>':'';
+headBadges.innerHTML=okBadge+reqBadge;
+preview.querySelectorAll('.file-remove').forEach(btn=>{
+btn.addEventListener('click',()=>{
+const idx=parseInt(btn.dataset.fileIndex);
+state.files[docId].splice(idx,1);
+if(state.files[docId].length===0)delete state.files[docId];
+refreshDocItem(docId);
+});
+});
+}
+
+document.getElementById('btn-next-2').addEventListener('click',()=>{
+// Все документы опциональны — пропускаем без проверки
+goToStep(3);
+});
+
+/* ============================================================
+   ШАГ 3 — ПРОВЕРКА
+   ============================================================ */
+function buildReview(){
+const p=state.productData;
+const categoryLabels={electronics:'Электроника',computers:'Компьютеры и комплектующие',wearables:'Носимая электроника',accessories:'Аксессуары',clothing:'Одежда и обувь',cosmetics:'Косметика и парфюмерия',other:'Другое'};
+
+let dataRows=`
+<div class="review-row"><span class="label">Тип продавца</span><span class="value">Самозанятый (НПД)</span></div>
+<div class="review-row"><span class="label">Название</span><span class="value">${p.name}</span></div>
+<div class="review-row"><span class="label">Категория</span><span class="value">${categoryLabels[p.category]||p.category}</span></div>
+<div class="review-row"><span class="label">Цена</span><span class="value">${p.price.toLocaleString('ru-RU')} $</span></div>
+${p.oldPrice?`<div class="review-row"><span class="label">Старая цена</span><span class="value">${p.oldPrice.toLocaleString('ru-RU')} $</span></div>`:''}
+<div class="review-row"><span class="label">В наличии</span><span class="value">${p.limit} шт.</span></div>
+<div class="review-row"><span class="label">Фото</span><span class="value">${state.photos.length} шт.</span></div>
+<div class="review-row"><span class="label">Tagline</span><span class="value">${p.tagline}</span></div>`;
+
+const fileRows=DOCS.map(doc=>{
+const files=state.files[doc.id]||[];
+const hasFile=files.length>0;
+const cls=hasFile?'':(doc.required?'missing':'optional');
+const label=hasFile?files.map(f=>f.name).join(', '):(doc.required?'Не загружено':'Не загружено (опционально)');
+return `<div class="review-file ${cls}"><div class="file-check">${hasFile?'✓':'—'}</div><div class="file-label" style="flex:1;min-width:0"><div style="font-weight:700;color:#0f172a">${doc.name}</div><div style="font-size:11px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${label}">${label}</div></div></div>`;
+}).join('');
+
+const checklist=`
+<div class="check-item good">Статус НПД и происхождение товара уже проверены при регистрации продавца — повторно не запрашиваются.</div>
+<div class="check-item">Если вы загрузили сертификат или декларацию — они будут проверены через <strong>pub.fsa.gov.ru</strong>.</div>
+<div class="check-item">Товар появится в магазине сразу после публикации — документы продавца уже проверены.</div>
+<div class="check-item warn">Поддельные документы влекут блокировку аккаунта без восстановления.</div>`;
+
+document.getElementById('review-content').innerHTML=`
+<div class="review-section"><div class="review-title">Данные товара<span class="edit-link" onclick="goToStep(1)">Изменить</span></div>${dataRows}</div>
+<div class="review-section"><div class="review-title">Документы на товар<span class="edit-link" onclick="goToStep(2)">Изменить</span></div><div class="review-files">${fileRows}</div></div>`;
+
+document.getElementById('checklist').innerHTML=checklist;
+
+const consent=document.getElementById('consent');
+const submitBtn=document.getElementById('btn-submit');
+consent.checked=false;
+submitBtn.disabled=true;
+consent.onchange=()=>{submitBtn.disabled=!consent.checked};
+}
+
+document.getElementById('btn-back-3').addEventListener('click',()=>goToStep(2));
+
+document.getElementById('btn-submit').addEventListener('click',async()=>{
+if(!document.getElementById('consent').checked)return;
+const p=state.productData;
+const body=new FormData();
+body.append('name',p.name);body.append('category',p.category);body.append('price',String(p.price));
+body.append('old_price',p.oldPrice?String(p.oldPrice):'');body.append('limit',String(p.limit||''));
+body.append('tagline',p.tagline);body.append('description',p.description);
+state.photos.forEach(f=>body.append('photo',f,f.name));
+DOCS.forEach(doc=>(state.files[doc.id]||[]).forEach(f=>body.append('doc_'+doc.id,f,f.name)));
+const total=[...body.values()].reduce((s,v)=>s+(v instanceof File?v.size:0),0);
+if(total>50*1024*1024){alert('Все файлы вместе — '+formatSize(total)+', а можно не больше 50 МБ. Уменьшите фото и сканы.');return}
+const btn=document.getElementById('btn-submit');const label=btn.textContent;
+btn.disabled=true;btn.textContent='Публикация…';
+try{
+const res=await fetch('/product/create',{method:'POST',body,credentials:'same-origin'});
+const data=await res.json().catch(()=>({}));
+if(data.redirect&&(data.ok||res.status===401)){window.location.href=data.redirect;return}
+alert(data.error||'Не удалось опубликовать товар. Попробуйте ещё раз.');
+}catch(e){alert('Нет связи с сервером. Попробуйте ещё раз.')}
+finally{btn.textContent=label;btn.disabled=!document.getElementById('consent').checked}
+});
+</script>
+</body>
+</html>

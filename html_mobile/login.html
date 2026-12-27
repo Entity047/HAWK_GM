@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход и регистрация - HAWK</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eef1f5;
+            color: #1c3d5a;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: transparent;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            flex-shrink: 0;
+        }
+
+        .logo-hawk {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 22px;
+            font-weight: 900;
+            color: #2563eb;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-family: 'Arial Black', Impact, sans-serif;
+        }
+        .logo-icon { display: flex; gap: 2px; align-items: center; }
+        .logo-icon span {
+            display: block;
+            width: 0; height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-bottom: 10px solid #2563eb;
+        }
+        .logo-icon span:first-child { transform: rotate(-30deg); }
+        .logo-icon span:last-child { transform: rotate(30deg); }
+
+        .login-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: #ffffff;
+            border-radius: 6px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 420px;
+            padding: 28px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-card::before {
+            content: '';
+            display: block;
+            height: 4px;
+            background: #ef4444;
+            position: absolute;
+            top: 0; left: 0; right: 0;
+        }
+
+        .login-title {
+            font-size: 26px;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: #0f172a;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .login-sub {
+            font-size: 11px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+        }
+
+        .login-error {
+            background: #fef2f2;
+            border: 1px solid #fca5a5;
+            color: #b91c1c;
+            font-size: 12px;
+            padding: 10px 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            font-size: 10px;
+            color: #64748b;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group input {
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #1e293b;
+            background: #f8fafc;
+            outline: none;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .input-group input:focus {
+            border-color: #2563eb;
+            background: #ffffff;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+        }
+
+        .login-btn {
+            width: 100%;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 5px;
+            transition: background 0.2s;
+        }
+
+        .login-btn:hover { background-color: #1d4ed8; }
+        .login-btn:active { transform: translateY(1px); }
+
+        [hidden] { display: none !important; }
+        .login-card { transition: max-width 0.2s; }
+        .login-card[data-tab="register"] { max-width: 560px; }
+
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            background: #f1f5f9;
+            border-radius: 6px;
+            padding: 4px;
+            margin-bottom: 24px;
+        }
+        .auth-tab {
+            border: none;
+            background: transparent;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #64748b;
+            cursor: pointer;
+            font-family: inherit;
+            text-decoration: none;
+            text-align: center;
+        }
+        .auth-tab[aria-selected="true"],
+        .login-card[data-tab="login"] .auth-tab[data-tab="login"],
+        .login-card[data-tab="register"] .auth-tab[data-tab="register"] {
+            background: #ffffff;
+            color: #1d4ed8;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+        }
+        .auth-tab:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+
+        .type-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 18px;
+            border: none;
+        }
+        .type-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            padding: 10px 8px;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            background: #f8fafc;
+            cursor: pointer;
+            text-align: center;
+            transition: border-color 0.15s, background 0.15s;
+        }
+        .type-card:hover { border-color: #94a3b8; }
+        .type-card input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+        .type-card:has(input:checked) { border-color: #2563eb; background: #eff6ff; }
+        .type-card:has(input:focus-visible) { outline: 2px solid #2563eb; outline-offset: 2px; }
+        .type-name { font-size: 12px; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px; }
+        .type-desc { font-size: 10px; color: #64748b; line-height: 1.3; }
+
+        .input-row { display: flex; gap: 12px; }
+        .input-row .input-group { flex: 1; min-width: 0; }
+        .input-hint { font-size: 10px; color: #94a3b8; margin-top: 2px; }
+        .input-group label .req { color: #ef4444; }
+        .form-divider {
+            font-size: 10px; font-weight: 800; color: #94a3b8;
+            text-transform: uppercase; letter-spacing: 1px;
+            border-top: 1px solid #e2e8f0; padding-top: 14px; margin: 4px 0 12px;
+        }
+        .legal-note {
+            font-size: 11px; color: #92400e; background: #fffbeb;
+            border: 1px solid #fcd34d; border-radius: 4px;
+            padding: 8px 10px; margin-bottom: 14px; line-height: 1.45;
+        }
+        .switch-link {
+            display: block; text-align: center; margin-top: 20px;
+            font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .switch-link a { color: #2563eb; font-weight: 700; text-decoration: none; }
+        .switch-link a:hover { text-decoration: underline; }
+
+        @media (max-width: 560px) {
+            .type-grid { grid-template-columns: 1fr 1fr; }
+            .input-row { flex-direction: column; gap: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-hawk">
+            <div class="logo-icon"><span></span><span></span></div>
+            HAWK
+        </div>
+        <span style="color:#94a3b8; font-weight:600; font-size:12px;">МОБИЛЬНЫЙ ТЕРМИНАЛ</span>
+    </header>
+
+    <div class="login-wrapper">
+        <div class="login-card" id="auth-card" data-tab="<!-- AUTH_TAB -->">
+            <div class="auth-tabs" role="tablist" aria-label="Вход или регистрация">
+                <a class="auth-tab" role="tab" href="/login" data-tab="login" aria-controls="pane-login">Вход</a>
+                <a class="auth-tab" role="tab" href="/register" data-tab="register" aria-controls="pane-register">Регистрация</a>
+            </div>
+
+            <section class="auth-pane" id="pane-login" data-pane="login" role="tabpanel"<!-- LOGIN_HIDDEN -->>
+                <div class="login-title">ВХОД В ТЕРМИНАЛ</div>
+                <div class="login-sub">HAWK · МОБИЛЬНЫЙ ТЕРМИНАЛ</div>
+
+                <!-- ERROR -->
+
+                <form method="POST" action="/login">
+                    <div class="input-group">
+                        <label for="username">Логин</label>
+                        <input type="text" id="username" name="username" placeholder="User:" required autocomplete="username">
+                    </div>
+                    <div class="input-group">
+                        <label for="password">Пароль</label>
+                        <input type="password" id="password" name="password" placeholder="••••••••" required autocomplete="current-password">
+                    </div>
+                    <button type="submit" class="login-btn">Войти</button>
+                </form>
+
+                <div class="switch-link">
+                    Нет аккаунта? <a href="/register" data-switch="register">Зарегистрироваться</a>
+                </div>
+            </section>
+
+            <section class="auth-pane" id="pane-register" data-pane="register" role="tabpanel"<!-- REGISTER_HIDDEN -->>
+                <div class="login-title">РЕГИСТРАЦИЯ</div>
+                <div class="login-sub">HAWK · НОВЫЙ АККАУНТ</div>
+
+                <!-- REG_ERROR -->
+
+                <form method="POST" action="/register" id="register-form">
+                    <input type="hidden" name="account_type" value="person">
+                    <div class="legal-note">
+                        Регистрируется аккаунт покупателя. Статус самозанятого, ИП или ООО можно оформить позже в профиле.
+                    </div>
+
+                    <div class="input-group">
+                        <label for="reg_username">Логин <span class="req">*</span></label>
+                        <input type="text" id="reg_username" name="username" placeholder="agent_007" required
+                               pattern="[A-Za-z0-9_\-]{3,32}" title="3–32 символа: латиница, цифры, _ и -" autocomplete="username">
+                        <span class="input-hint">3–32 символа: латиница, цифры, _ и -</span>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="reg_display_name">Отображаемое имя (по желанию)</label>
+                        <input type="text" id="reg_display_name" name="display_name" placeholder="Ivan" maxlength="64" autocomplete="nickname">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="reg_email">Почта (по желанию)</label>
+                        <input type="email" id="reg_email" name="email" placeholder="agent@hawk.corp" maxlength="120" autocomplete="email">
+                    </div>
+
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="reg_password">Пароль <span class="req">*</span></label>
+                            <input type="password" id="reg_password" name="password" placeholder="••••••••" required minlength="6" autocomplete="new-password">
+                        </div>
+                        <div class="input-group">
+                            <label for="reg_confirm">Подтверждение <span class="req">*</span></label>
+                            <input type="password" id="reg_confirm" name="confirm" placeholder="••••••••" required minlength="6" autocomplete="new-password">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="login-btn">Создать аккаунт</button>
+                </form>
+
+                <div class="switch-link">
+                    Уже есть аккаунт? <a href="/login" data-switch="login">Войти</a>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>window.HAWK_AUTH = <!-- AUTH_STATE -->;</script>
+    <script>
+    (() => {
+        const state = window.HAWK_AUTH || {};
+        const card = document.getElementById('auth-card');
+        const tabs = card.querySelectorAll('.auth-tab');
+        const panes = card.querySelectorAll('.auth-pane');
+        const form = document.getElementById('register-form');
+
+        function showTab(name, focus) {
+            card.dataset.tab = name;
+            tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
+            panes.forEach(p => { p.hidden = p.dataset.pane !== name; });
+            const url = name === 'register' ? '/register' : '/login';
+            if (location.pathname !== url) history.replaceState(null, '', url + location.search);
+            document.title = (name === 'register' ? 'Регистрация' : 'Вход') + ' - HAWK';
+            if (focus) {
+                const first = card.querySelector('.auth-pane:not([hidden]) input:not([type=hidden]):not([disabled])');
+                if (first) first.focus();
+            }
+        }
+
+        tabs.forEach(tab => tab.addEventListener('click', event => {
+            event.preventDefault();
+            showTab(tab.dataset.tab, true);
+        }));
+        card.querySelectorAll('[data-switch]').forEach(link => link.addEventListener('click', event => {
+            event.preventDefault();
+            showTab(link.dataset.switch, true);
+        }));
+
+        // Пароли должны совпадать — подсказываем до отправки.
+        const pass = document.getElementById('reg_password');
+        const confirm = document.getElementById('reg_confirm');
+        const checkConfirm = () => confirm.setCustomValidity(
+            confirm.value && confirm.value !== pass.value ? 'Пароли не совпадают' : '');
+        pass.addEventListener('input', checkConfirm);
+        confirm.addEventListener('input', checkConfirm);
+
+        // Восстановить введённые данные после ошибки сервера (пароли не возвращаются).
+        const values = state.values || {};
+        Object.keys(values).forEach(name => {
+            const field = form.querySelector('input[name="' + name + '"]:not([type=hidden])');
+            if (field) field.value = values[name];
+        });
+        if (state.login_username) document.getElementById('username').value = state.login_username;
+        showTab(state.tab === 'register' ? 'register' : 'login', false);
+        const target = card.querySelector('.auth-pane:not([hidden]) .login-error')
+            ? null : card.querySelector('.auth-pane:not([hidden]) input:not([type=hidden]):not([disabled])');
+        if (target) target.focus();
+    })();
+    </script>
+
+</body>
+</html>

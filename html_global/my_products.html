@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Мои товары - HAWK</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#eef1f5;color:#1c3d5a;min-height:100vh;display:flex;flex-direction:column}
+header{background:#eef1f5;padding:15px 40px;display:flex;align-items:center;justify-content:space-between;font-size:14px;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid #d1d5db;flex-shrink:0;position:sticky;top:0;z-index:20}
+.header-left{display:flex;align-items:center;gap:20px;font-weight:bold}
+.logo-hawk{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:900;color:#2563eb;letter-spacing:2px;text-transform:uppercase;font-family:'Arial Black',Impact,sans-serif}
+.logo-icon{display:flex;gap:2px;align-items:center}
+.logo-icon span{display:block;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:10px solid #2563eb}
+.logo-icon span:first-child{transform:rotate(-30deg)}
+.logo-icon span:last-child{transform:rotate(30deg)}
+.nav-links{display:flex;gap:30px;margin-left:20px}
+.nav-links a{text-decoration:none;color:#1c3d5a;font-weight:600;opacity:.6;transition:opacity .2s}
+.nav-links a:hover,.nav-links a.active{opacity:1;color:#2563eb}
+.header-right{display:flex;align-items:center;gap:20px;font-weight:600}
+.header-right a{text-decoration:none;color:#2563eb;font-weight:600}
+
+.main-layout{display:flex;flex:1;padding:30px 40px 60px;gap:40px;max-width:1280px;margin:0 auto;width:100%}
+
+.sidebar{width:300px;flex-shrink:0;position:relative}
+.sidebar::before{content:'';position:absolute;left:-20px;top:0;width:4px;height:80px;background:#ef4444}
+.sidebar h1{font-size:22px;margin-bottom:20px;text-transform:uppercase;color:#0f172a;letter-spacing:1px;font-weight:900}
+.sidebar p{font-size:13px;line-height:1.6;margin-bottom:14px;color:#475569;text-align:justify}
+
+.stats-mini{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.stat-mini{background:#fff;border-radius:6px;padding:14px 16px;border-left:3px solid #2563eb;box-shadow:0 2px 6px rgba(0,0,0,.04);display:flex;justify-content:space-between;align-items:center}
+.stat-mini .label{font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+.stat-mini .value{font-size:18px;font-weight:900;color:#0f172a}
+.stat-mini.green{border-left-color:#10b981}
+.stat-mini.yellow{border-left-color:#f59e0b}
+.stat-mini.red{border-left-color:#ef4444}
+
+.create-btn{display:flex;align-items:center;justify-content:center;gap:8px;background:#2563eb;color:#fff;padding:14px;border-radius:6px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;text-decoration:none;margin-top:20px;transition:background .2s;box-shadow:0 4px 12px rgba(37,99,235,.3)}
+.create-btn:hover{background:#1d4ed8}
+.create-btn svg{width:16px;height:16px;fill:currentColor}
+
+.main-content{flex:1;min-width:0}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.page-title{font-size:24px;font-weight:900;text-transform:uppercase;color:#0f172a;letter-spacing:1px}
+.page-sub{font-size:12px;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+
+.filters{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.filter-btn{padding:8px 16px;background:#fff;border:1px solid #e2e8f0;border-radius:6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#64748b;cursor:pointer;transition:all .2s}
+.filter-btn:hover{border-color:#94a3b8;color:#0f172a}
+.filter-btn.active{background:#2563eb;border-color:#2563eb;color:#fff}
+
+.products-list{display:flex;flex-direction:column;gap:14px}
+
+.product-card{background:#fff;border-radius:8px;padding:16px;display:flex;gap:16px;align-items:flex-start;box-shadow:0 2px 8px rgba(0,0,0,.05);border-left:4px solid #2563eb;transition:all .2s;position:relative}
+.product-card:hover{box-shadow:0 6px 18px rgba(0,0,0,.08);transform:translateY(-1px)}
+.product-card.status-pending{border-left-color:#f59e0b}
+.product-card.status-rejected{border-left-color:#ef4444}
+.product-card.status-published{border-left-color:#10b981}
+
+.product-image{width:90px;height:90px;border-radius:6px;background:#f1f5f9;background-size:cover;background-position:center;border:1px solid #e2e8f0;flex-shrink:0}
+
+.product-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.product-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.product-name{font-size:16px;font-weight:800;color:#0f172a;line-height:1.3;word-break:break-word;flex:1}
+.product-status{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;padding:4px 10px;border-radius:3px;flex-shrink:0;white-space:nowrap}
+.product-status.published{background:#dcfce7;color:#16a34a}
+.product-status.pending{background:#fef3c7;color:#b45309}
+.product-status.rejected{background:#fee2e2;color:#b91c1c}
+
+.product-meta{display:flex;align-items:center;gap:14px;font-size:12px;color:#64748b;flex-wrap:wrap}
+.product-meta span{display:flex;align-items:center;gap:4px}
+.product-meta svg{width:12px;height:12px;fill:#94a3b8}
+.product-price{display:flex;align-items:center;gap:4px;font-size:15px;font-weight:800;color:#0f172a}
+.product-price .coin-icon{width:14px;height:14px;fill:#2563eb}
+
+.product-actions{display:flex;gap:8px;flex-shrink:0;align-self:center;flex-wrap:wrap}
+.btn-action{padding:9px 16px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;border-radius:4px;cursor:pointer;border:none;transition:all .2s;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn-action svg{width:12px;height:12px;fill:currentColor}
+.btn-edit{background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe}
+.btn-edit:hover{background:#dbeafe;border-color:#93c5fd}
+.btn-delete{background:#fef2f2;color:#dc2626;border:1px solid #fca5a5}
+.btn-delete:hover{background:#fee2e2;border-color:#ef4444}
+
+.empty-state{background:#fff;border-radius:8px;padding:60px 20px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.empty-state svg{width:64px;height:64px;fill:#cbd5e1;margin-bottom:16px}
+.empty-title{font-size:18px;font-weight:800;color:#0f172a;margin-bottom:8px}
+.empty-text{font-size:13px;color:#64748b;line-height:1.5;max-width:400px;margin:0 auto 20px}
+.empty-state a{display:inline-flex;align-items:center;gap:8px;background:#2563eb;color:#fff;padding:12px 24px;border-radius:6px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;text-decoration:none;transition:background .2s}
+.empty-state a:hover{background:#1d4ed8}
+
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,.7);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:100;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease;padding:20px}
+.modal-overlay.active{opacity:1;visibility:visible}
+.modal-content{background:#fff;border-radius:8px;max-width:440px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden;transform:scale(.95);transition:transform .3s ease}
+.modal-overlay.active .modal-content{transform:scale(1)}
+.modal-header{padding:20px 24px;background:#fef2f2;border-bottom:1px solid #fca5a5;display:flex;align-items:center;gap:12px}
+.modal-icon{width:40px;height:40px;border-radius:50%;background:#ef4444;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;flex-shrink:0}
+.modal-title{font-size:16px;font-weight:900;color:#b91c1c;text-transform:uppercase;letter-spacing:.5px}
+.modal-body{padding:24px;font-size:13px;line-height:1.6;color:#334155}
+.modal-body strong{color:#0f172a;font-weight:800}
+.modal-body .warning{margin-top:12px;padding:10px 12px;background:#fef3c7;border-left:3px solid #f59e0b;border-radius:3px;font-size:12px;color:#78350f}
+.modal-footer{padding:16px 24px;background:#f8fafc;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:10px}
+.modal-btn{padding:10px 20px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;border-radius:4px;cursor:pointer;border:none;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.modal-btn-cancel{background:#fff;color:#475569;border:1px solid #cbd5e1}
+.modal-btn-cancel:hover{background:#f1f5f9;border-color:#94a3b8}
+.modal-btn-confirm{background:#ef4444;color:#fff}
+.modal-btn-confirm:hover{background:#dc2626}
+
+.notice{display:none;padding:14px 18px;border-radius:6px;margin-bottom:16px;font-size:13px;font-weight:600;animation:fadeIn .3s ease}
+.notice.active{display:flex;align-items:center;gap:10px}
+.notice.success{background:#ecfdf5;border:1px solid #a7f3d0;color:#047857}
+.notice.error{background:#fef2f2;border:1px solid #fca5a5;color:#b91c1c}
+.notice svg{width:18px;height:18px;fill:currentColor;flex-shrink:0}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:900px){
+.main-layout{flex-direction:column;padding:20px;gap:20px}
+.sidebar{width:100%}
+.sidebar::before{display:none}
+.nav-links{display:none}
+.page-title{font-size:20px}
+.product-card{flex-direction:column;align-items:stretch}
+.product-image{width:100%;height:160px}
+.product-actions{width:100%;flex-direction:column-reverse}
+.btn-action{justify-content:center;padding:11px}
+.modal-content{max-width:100%}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="header-left">
+<div class="logo-hawk"><div class="logo-icon"><span></span><span></span></div>HAWK</div>
+<div class="nav-links">
+<a href="/about_us">О НАС</a>
+<a href="/forum">ФОРУМ</a>
+<a href="/marketplace" class="active">МАГАЗИН</a>
+<a href="/auction">АУКЦИОН</a>
+<a href="/topup">ПОПОЛНЕНИЕ</a>
+<a href="/support">ПОДДЕРЖКА</a>
+</div>
+</div>
+<div class="header-right">
+<a href="/profile">ПРОФИЛЬ</a>
+</div>
+</header>
+
+<div class="main-layout">
+
+<aside class="sidebar">
+<h1>Мои товары</h1>
+<p>Здесь собраны все товары, которые вы создали. Вы можете открыть товар в магазине или снять его с продажи.</p>
+<p>Товары публикуются в магазине сразу. Выручка с продаж поступает на ваш баланс.</p>
+
+<div class="stats-mini">
+<div class="stat-mini green"><span class="label">Опубликовано</span><span class="value" id="stat-published">0</span></div>
+<div class="stat-mini yellow"><span class="label">На проверке</span><span class="value" id="stat-pending">0</span></div>
+<div class="stat-mini red"><span class="label">Удалено модератором</span><span class="value" id="stat-rejected">0</span></div>
+</div>
+
+<a href="/product/create/<!-- SELLER_TYPE -->" class="create-btn" id="create-btn">
+<svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+Создать товар
+</a>
+</aside>
+
+<main class="main-content">
+
+<div class="page-header">
+<div>
+<div class="page-title">Мои товары</div>
+<div class="page-sub">Управление вашими позициями в магазине</div>
+</div>
+</div>
+
+<div class="notice" id="notice"></div>
+
+<div class="filters">
+<button class="filter-btn active" data-filter="all">Все</button>
+<button class="filter-btn" data-filter="published">Опубликовано</button>
+<button class="filter-btn" data-filter="pending">На проверке</button>
+<button class="filter-btn" data-filter="rejected">Удалены модератором</button>
+</div>
+
+<div class="products-list" id="products-list"></div>
+
+<div class="empty-state" id="empty-state" style="display:none;">
+<svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+<div class="empty-title">Товаров пока нет</div>
+<div class="empty-text">Создайте свой первый товар, чтобы начать продавать на глобальном рынке HAWK.</div>
+<a href="/product/create/<!-- SELLER_TYPE -->" id="empty-create-btn">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+Создать первый товар
+</a>
+</div>
+
+</main>
+</div>
+
+<div class="modal-overlay" id="delete-modal">
+<div class="modal-content">
+<div class="modal-header">
+<div class="modal-icon">!</div>
+<div class="modal-title">Удалить товар?</div>
+</div>
+<div class="modal-body">
+Вы собираетесь удалить товар <strong id="modal-product-name">—</strong>.
+<div class="warning">
+Товар исчезнет из магазина и из корзин покупателей. Уже оформленные заказы сохранятся.
+</div>
+</div>
+<div class="modal-footer">
+<button class="modal-btn modal-btn-cancel" id="modal-cancel">Отмена</button>
+<button class="modal-btn modal-btn-confirm" id="modal-confirm">Удалить товар</button>
+</div>
+</div>
+</div>
+
+<!-- MY_PRODUCTS -->
+<script>
+/* ============================================================
+   КОНФИГУРАЦИЯ
+   ============================================================ */
+// Тип продавца для адреса формы создания: self | ip | ooo
+const SELLER_TYPE = '<!-- SELLER_TYPE -->';
+
+const EDIT_ENDPOINTS = {
+    self: '/product/edit/self',
+    ip:   '/product/edit/ip',
+    ooo:  '/product/edit/ooo',
+};
+
+/* ============================================================
+   ДАННЫЕ С СЕРВЕРА (window.MY_PRODUCTS, см. src/product_create.py)
+   ============================================================ */
+const DATA = window.MY_PRODUCTS || { products: [], canCreate: false };
+const PRODUCTS = DATA.products;
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
+
+const STATUS_LABELS = {
+    published: 'Опубликовано',
+    pending:   'На проверке',
+    rejected:  'Удалён модератором',
+};
+
+/* ============================================================
+   СОСТОЯНИЕ
+   ============================================================ */
+const state = {
+    products: [...PRODUCTS],
+    filter: 'all',
+    deleteTarget: null,
+};
+
+const productsList = document.getElementById('products-list');
+const emptyState = document.getElementById('empty-state');
+const notice = document.getElementById('notice');
+const deleteModal = document.getElementById('delete-modal');
+
+/* ============================================================
+   УТИЛИТЫ
+   ============================================================ */
+const fmt = n => Number(n).toLocaleString('ru-RU');
+
+function showNotice(text, type = 'success') {
+    notice.className = 'notice active ' + type;
+    notice.innerHTML = `
+        <svg viewBox="0 0 24 24"><path d="${type === 'success'
+            ? 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'
+            : 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z'
+        }"/></svg>
+        <span>${text}</span>
+    `;
+    setTimeout(() => notice.classList.remove('active'), 4000);
+}
+
+/* ============================================================
+   РЕНДЕР СПИСКА
+   ============================================================ */
+function renderProducts() {
+    let filtered = state.products;
+    if (state.filter !== 'all') {
+        filtered = state.products.filter(p => p.status === state.filter);
+    }
+
+    if (filtered.length === 0) {
+        productsList.innerHTML = '';
+        emptyState.style.display = 'block';
+
+        const title = emptyState.querySelector('.empty-title');
+        const text = emptyState.querySelector('.empty-text');
+        if (state.filter === 'all') {
+            title.textContent = 'Товаров пока нет';
+            text.textContent = 'Создайте свой первый товар, чтобы начать продавать на глобальном рынке HAWK.';
+        } else {
+            title.textContent = 'Нет товаров с этим статусом';
+            text.textContent = 'Попробуйте выбрать другой фильтр или создайте новый товар.';
+        }
+        return;
+    }
+
+    emptyState.style.display = 'none';
+    productsList.innerHTML = filtered.map(p => `
+        <div class="product-card status-${p.status}" data-id="${p.id}">
+            <div class="product-image" style="background-image:url('${p.image}')"></div>
+            <div class="product-info">
+                <div class="product-header">
+                    <div class="product-name">${esc(p.name)}</div>
+                    <span class="product-status ${p.status}">${STATUS_LABELS[p.status]}</span>
+                </div>
+                <div class="product-meta">
+                    <span>
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+                        ${esc(p.category)}
+                    </span>
+                    <span>
+                        <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+                        ${p.created}
+                    </span>
+                    <span>Продано: ${p.sold} шт. · ${p.inStock ? 'осталось ' + p.left + ' шт.' : 'нет в наличии'}${p.docs ? ' · документов: ' + p.docs : ''}</span>
+                    <span class="product-price">
+                        <svg class="coin-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.31-8.86c-1.77-.45-2.34-.94-2.34-1.67 0-.84.79-1.43 2.1-1.43 1.38 0 1.9.66 1.94 1.64h1.71c-.05-1.34-.87-2.57-2.49-2.97V5H10.9v1.69c-1.51.32-2.72 1.3-2.72 2.81 0 1.79 1.49 2.69 3.66 3.21 1.95.46 2.34 1.15 2.34 1.87 0 .53-.39 1.39-2.1 1.39-1.6 0-2.23-.72-2.32-1.64H8.04c.1 1.7 1.36 2.66 2.86 2.97V19h2.34v-1.67c1.52-.29 2.72-1.16 2.73-2.77-.01-2.2-1.9-2.96-3.66-3.42z"/></svg>
+                        ${fmt(p.price)}
+                    </span>
+                </div>
+                ${p.reason ? `<div class="product-reason" style="font-size:12px;color:#b91c1c;margin-top:6px;">Причина: ${esc(p.reason)}</div>` : ''}
+            </div>
+            <div class="product-actions">
+                <a class="btn-action btn-edit" href="${esc(p.url)}" style="text-decoration:none">
+                    <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                    Открыть
+                </a>
+                ${p.status === 'rejected' ? '' : `<button class="btn-action btn-delete" data-action="delete" data-id="${p.id}">
+                    <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                    Удалить
+                </button>`}
+            </div>
+        </div>
+    `).join('');
+}
+
+/* ============================================================
+   СЧЁТЧИКИ
+   ============================================================ */
+function updateStats() {
+    const published = state.products.filter(p => p.status === 'published').length;
+    const pending   = state.products.filter(p => p.status === 'pending').length;
+    const rejected  = state.products.filter(p => p.status === 'rejected').length;
+
+    document.getElementById('stat-published').textContent = published;
+    document.getElementById('stat-pending').textContent   = pending;
+    document.getElementById('stat-rejected').textContent  = rejected;
+}
+
+/* ============================================================
+   ФИЛЬТРЫ
+   ============================================================ */
+document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.filter = btn.dataset.filter;
+        renderProducts();
+    });
+});
+
+/* ============================================================
+   ДЕЙСТВИЯ
+   ============================================================ */
+productsList.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+
+    const action = btn.dataset.action;
+    const id = parseInt(btn.dataset.id);
+    const product = state.products.find(p => p.id === id);
+    if (!product) return;
+
+    if (action === 'edit') {
+        // ЗАГЛУШКА: редирект на форму редактирования нужного типа
+        const endpoint = EDIT_ENDPOINTS[SELLER_TYPE] || EDIT_ENDPOINTS.self;
+        const url = `${endpoint}/${id}`;
+
+        console.log('[EDIT] Redirect →', url);
+        alert(
+            `✏️ Редактирование товара\n\n` +
+            `Название: ${product.name}\n` +
+            `ID: ${product.id}\n\n` +
+            `Перенаправление на:\n${url}\n\n` +
+            `(В реальном приложении: window.location.href = '${url}')`
+        );
+        // window.location.href = url;
+    }
+
+    if (action === 'delete') {
+        state.deleteTarget = product;
+        document.getElementById('modal-product-name').textContent = product.name;
+        deleteModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+});
+
+/* ============================================================
+   МОДАЛКА УДАЛЕНИЯ
+   ============================================================ */
+function closeDeleteModal() {
+    deleteModal.classList.remove('active');
+    document.body.style.overflow = '';
+    state.deleteTarget = null;
+}
+
+document.getElementById('modal-cancel').addEventListener('click', closeDeleteModal);
+
+deleteModal.addEventListener('click', e => {
+    if (e.target === deleteModal) closeDeleteModal();
+});
+
+document.getElementById('modal-confirm').addEventListener('click', async () => {
+    const target = state.deleteTarget;
+    if (!target) return;
+    const btn = document.getElementById('modal-confirm');
+    btn.disabled = true;
+    try {
+        const res = await fetch('/my_products/delete', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ id: String(target.id) }),
+            credentials: 'same-origin',
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!data.ok) {
+            closeDeleteModal();
+            showNotice(data.error || 'Не удалось удалить товар', 'error');
+            return;
+        }
+        state.products = state.products.filter(p => p.id !== target.id);
+        closeDeleteModal();
+        renderProducts();
+        updateStats();
+        showNotice(`Товар «${esc(target.name)}» снят с продажи`, 'success');
+    } catch (e) {
+        closeDeleteModal();
+        showNotice('Нет связи с сервером. Попробуйте ещё раз.', 'error');
+    } finally {
+        btn.disabled = false;
+    }
+});
+
+/* ============================================================
+   ИНИЦИАЛИЗАЦИЯ
+   ============================================================ */
+renderProducts();
+updateStats();
+if (!DATA.canCreate) {
+    document.querySelectorAll('#create-btn, #empty-create-btn').forEach(a => { a.style.display = 'none'; });
+    if (DATA.blockedReason) showNotice(esc(DATA.blockedReason), 'error');
+} else if (DATA.created) {
+    const created = PRODUCTS.find(p => p.id === DATA.created);
+    showNotice(created ? `Товар «${esc(created.name)}» опубликован в магазине` : 'Товар опубликован', 'success');
+}
+</script>
+</body>
+</html>

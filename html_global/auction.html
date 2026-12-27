@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Аукцион - HAWK</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#eef1f5;color:#1c3d5a;min-height:100vh;display:flex;flex-direction:column}
+
+/* HEADER */
+header{background:#eef1f5;padding:15px 40px;display:flex;align-items:center;justify-content:space-between;font-size:14px;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid #d1d5db;flex-shrink:0;position:sticky;top:0;z-index:20}
+.header-left{display:flex;align-items:center;gap:20px;font-weight:bold}
+.logo-hawk{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:900;color:#2563eb;letter-spacing:2px;text-transform:uppercase;font-family:'Arial Black',Impact,sans-serif}
+.logo-icon{display:flex;gap:2px;align-items:center}
+.logo-icon span{display:block;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:10px solid #2563eb}
+.logo-icon span:first-child{transform:rotate(-30deg)}
+.logo-icon span:last-child{transform:rotate(30deg)}
+.nav-links{display:flex;gap:30px;margin-left:20px}
+.nav-links a{text-decoration:none;color:#1c3d5a;font-weight:600;opacity:.6;transition:opacity .2s}
+.nav-links a:hover,.nav-links a.active{opacity:1;color:#2563eb}
+.header-right{display:flex;align-items:center;gap:20px;font-weight:600}
+.header-right a{text-decoration:none;color:#2563eb;font-weight:600}
+.header-balance{display:flex;align-items:center;gap:6px;background:#fff;padding:8px 14px;border-radius:6px;border:1px solid #e2e8f0;font-weight:800;color:#0f172a;font-size:14px}
+.header-balance svg{width:16px;height:16px;fill:#2563eb}
+
+/* LAYOUT */
+.main-layout{display:flex;flex:1;padding:30px 40px 60px;gap:30px;max-width:1400px;margin:0 auto;width:100%}
+
+/* SIDEBAR */
+.sidebar{width:300px;flex-shrink:0;position:relative}
+.sidebar::before{content:'';position:absolute;left:-20px;top:0;width:4px;height:80px;background:#ef4444}
+.sidebar h1{font-size:22px;margin-bottom:20px;text-transform:uppercase;color:#0f172a;letter-spacing:1px;font-weight:900}
+.sidebar p{font-size:13px;line-height:1.6;margin-bottom:14px;color:#475569;text-align:justify}
+
+.info-block{background:#fff;border-radius:6px;padding:16px;margin-bottom:12px;border-left:3px solid #2563eb;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+.info-block h4{font-size:11px;font-weight:800;text-transform:uppercase;color:#0f172a;margin-bottom:5px;letter-spacing:.5px;display:flex;align-items:center;gap:6px}
+.info-block h4 .dot{width:6px;height:6px;background:#2563eb;border-radius:50%}
+.info-block p{font-size:12px;color:#64748b;margin:0;line-height:1.5;text-align:left}
+
+.live-indicator{display:flex;align-items:center;gap:8px;background:#fef2f2;border:1px solid #fca5a5;border-radius:6px;padding:10px 14px;margin-bottom:16px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#b91c1c}
+.live-dot{width:8px;height:8px;background:#ef4444;border-radius:50%;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
+
+/* MAIN */
+.auction-main{flex:1;min-width:0}
+
+/* Фильтры */
+.filters{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.filter-btn{padding:8px 16px;background:#fff;border:1px solid #e2e8f0;border-radius:6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#64748b;cursor:pointer;transition:all .2s}
+.filter-btn:hover{border-color:#94a3b8;color:#0f172a}
+.filter-btn.active{background:#2563eb;border-color:#2563eb;color:#fff}
+
+/* Сетка лотов */
+.lots-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px}
+
+/* Карточка лота */
+.lot-card{background:#0f172a;border-radius:8px;overflow:hidden;box-shadow:0 10px 20px rgba(0,0,0,.15);color:#fff;position:relative;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.lot-card:hover{transform:translateY(-3px);box-shadow:0 15px 30px rgba(0,0,0,.25)}
+
+.lot-image{height:200px;background-size:cover;background-position:center;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:14px}
+.lot-image::before{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(15,23,42,.4) 0%,rgba(15,23,42,0) 40%,rgba(15,23,42,.95) 100%);z-index:1}
+
+.lot-badges{display:flex;gap:6px;position:relative;z-index:2;flex-wrap:wrap}
+.lot-badge{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;padding:4px 8px;border-radius:3px;backdrop-filter:blur(6px)}
+.lot-badge.hot{background:rgba(239,68,68,.9);color:#fff}
+.lot-badge.new{background:rgba(37,99,235,.9);color:#fff}
+.lot-badge.rare{background:rgba(245,158,11,.9);color:#fff}
+
+.lot-timer{position:relative;z-index:2;align-self:flex-end;background:rgba(15,23,42,.85);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.15);padding:6px 12px;border-radius:4px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#e2e8f0;font-variant-numeric:tabular-nums}
+.lot-timer.urgent{background:rgba(239,68,68,.9);border-color:rgba(255,255,255,.3);color:#fff;animation:urgentPulse 1s infinite}
+@keyframes urgentPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.5)}50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}
+.lot-timer svg{width:12px;height:12px;fill:currentColor}
+
+.lot-body{padding:16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.lot-title{font-size:16px;font-weight:800;line-height:1.3;color:#e2e8f0;margin:0}
+.lot-subtitle{font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px}
+
+.lot-bid-info{background:rgba(37,99,235,.1);border:1px solid rgba(37,99,235,.3);border-radius:6px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lot-bid-cell{display:flex;flex-direction:column;gap:3px}
+.lot-bid-label{font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:#94a3b8;font-weight:700}
+.lot-bid-value{font-size:20px;font-weight:900;color:#fff;display:flex;align-items:center;gap:4px;line-height:1}
+.lot-bid-value svg{width:16px;height:16px;fill:#3b82f6}
+.lot-bid-value.step{font-size:14px;color:#cbd5e1}
+.lot-bid-value.step svg{width:12px;height:12px;fill:#94a3b8}
+
+.lot-bidders{display:flex;align-items:center;gap:8px;font-size:11px;color:#94a3b8}
+.lot-bidders svg{width:14px;height:14px;fill:#94a3b8}
+.lot-bidders strong{color:#e2e8f0;font-weight:800}
+
+.lot-leader{display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);border-radius:4px;font-size:11px;color:#a7f3d0}
+.lot-leader-icon{width:20px;height:20px;border-radius:50%;background:#10b981;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0}
+.lot-leader strong{color:#fff;font-weight:800}
+
+.lot-actions{display:flex;gap:8px;margin-top:auto}
+.btn-bid{flex:1;background:#2563eb;color:#fff;border:none;padding:12px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;border-radius:4px;cursor:pointer;transition:background .2s;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-bid:hover{background:#1d4ed8}
+.btn-bid:disabled{background:#334155;color:#64748b;cursor:not-allowed}
+.btn-bid svg{width:14px;height:14px;fill:currentColor}
+.btn-watch{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#e2e8f0;padding:12px;font-size:12px;font-weight:800;border-radius:4px;cursor:pointer;transition:background .2s;display:flex;align-items:center;justify-content:center}
+.btn-watch:hover{background:rgba(255,255,255,.2)}
+.btn-watch svg{width:16px;height:16px;fill:currentColor}
+.btn-watch.active{background:#f59e0b;border-color:#f59e0b;color:#fff}
+
+/* Модалка ставки */
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,.7);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:100;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease;padding:20px}
+.modal-overlay.active{opacity:1;visibility:visible}
+.modal-content{background:#fff;border-radius:8px;max-width:440px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden;transform:scale(.95);transition:transform .3s ease}
+.modal-overlay.active .modal-content{transform:scale(1)}
+.modal-header{padding:20px 24px;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:16px;font-weight:900;text-transform:uppercase;letter-spacing:.5px}
+.modal-close{background:none;border:none;color:#94a3b8;font-size:24px;cursor:pointer;line-height:1;padding:0 4px}
+.modal-close:hover{color:#fff}
+.modal-body{padding:24px;font-size:13px;color:#334155;display:flex;flex-direction:column;gap:16px}
+.modal-product{background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:12px;font-size:12px}
+.modal-product strong{display:block;color:#0f172a;font-size:14px;margin-bottom:4px}
+.modal-product .label{color:#64748b;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.bid-input-wrap{display:flex;flex-direction:column;gap:6px}
+.bid-input-label{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:#64748b;font-weight:700}
+.bid-input{width:100%;padding:14px 16px;font-size:22px;font-weight:900;color:#0f172a;border:2px solid #cbd5e1;border-radius:6px;background:#f8fafc;outline:none;transition:all .2s;font-family:inherit}
+.bid-input:focus{border-color:#2563eb;background:#fff;box-shadow:0 0 0 4px rgba(37,99,235,.1)}
+.bid-hint{font-size:11px;color:#94a3b8;display:flex;justify-content:space-between}
+.bid-hint strong{color:#2563eb;font-weight:800}
+.bid-actions{display:flex;gap:10px;margin-top:8px}
+.bid-actions button{flex:1;padding:12px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;border-radius:4px;cursor:pointer;border:none;transition:all .2s}
+.bid-actions .cancel{background:#f1f5f9;color:#475569;border:1px solid #cbd5e1}
+.bid-actions .cancel:hover{background:#e2e8f0}
+.bid-actions .confirm{background:#2563eb;color:#fff}
+.bid-actions .confirm:hover{background:#1d4ed8}
+
+/* Уведомление */
+.notice{display:none;padding:14px 18px;border-radius:6px;margin-bottom:16px;font-size:13px;font-weight:600;animation:fadeIn .3s ease}
+.notice.active{display:flex;align-items:center;gap:10px}
+.notice.success{background:#ecfdf5;border:1px solid #a7f3d0;color:#047857}
+.notice.error{background:#fef2f2;border:1px solid #fca5a5;color:#b91c1c}
+.notice svg{width:18px;height:18px;fill:currentColor;flex-shrink:0}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+
+/* Избранное и баланс */
+.filter-btn .filter-count{display:inline-block;min-width:18px;margin-left:6px;padding:1px 6px;border-radius:9px;background:#e2e8f0;color:#475569;font-size:10px;text-align:center}
+.filter-btn.active .filter-count{background:rgba(255,255,255,.25);color:#fff}
+.filter-btn[data-filter="favorites"]::before{content:'♥';margin-right:6px;color:#f59e0b}
+.filter-btn[data-filter="favorites"].active::before{color:#fff}
+.lot-funds-note{font-size:11px;color:#fca5a5;display:flex;align-items:center;gap:6px}
+.lot-funds-note a{color:#93c5fd}
+.bid-funds{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:10px 12px}
+.bid-funds strong{color:#0f172a;font-weight:900}
+.bid-funds.insufficient{background:#fef2f2;border-color:#fca5a5;color:#b91c1c}
+.bid-funds.insufficient strong{color:#b91c1c}
+.bid-actions .confirm:disabled{background:#94a3b8;cursor:not-allowed}
+.lot-card.finished{opacity:.75}
+.lot-card.finished .lot-image{filter:grayscale(.6)}
+.lot-image{background-color:#1e293b}
+.lot-leader.me{background:rgba(37,99,235,.18);border-color:rgba(96,165,250,.5);color:#bfdbfe}
+.lot-leader.win{background:rgba(250,204,21,.15);border-color:rgba(250,204,21,.45);color:#fde68a}
+.lot-leader.muted{background:rgba(148,163,184,.08);border-color:rgba(148,163,184,.25);color:#94a3b8}
+.lot-leader .outbid{color:#fca5a5}
+.lot-funds-note.ok{color:#93c5fd}
+.lot-actions.extra{margin-top:0}
+.btn-buyout,.btn-cancel-lot{flex:1;border-radius:4px;padding:10px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;cursor:pointer}
+.btn-buyout{background:#f59e0b;color:#0f172a;border:none}
+.btn-buyout:hover{background:#fbbf24}
+.btn-buyout:disabled{background:#334155;color:#64748b;cursor:not-allowed}
+.btn-cancel-lot{background:transparent;color:#fca5a5;border:1px solid rgba(248,113,113,.5)}
+.btn-cancel-lot:hover{background:rgba(248,113,113,.12)}
+.admin-new-lot{margin-left:auto;padding:8px 16px;background:#0f172a;color:#fff;border-radius:6px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;text-decoration:none;display:inline-flex;align-items:center}
+.admin-new-lot:hover{background:#2563eb}
+.admin-new-lot[hidden]{display:none}
+.empty-lots{grid-column:1/-1;text-align:center;padding:40px;color:#64748b;background:#fff;border-radius:8px;line-height:1.6}
+
+/* Адаптив */
+@media(max-width:900px){
+.main-layout{flex-direction:column;padding:20px;gap:20px}
+.sidebar{width:100%}
+.sidebar::before{display:none}
+.nav-links{display:none}
+.header-balance{display:none}
+.lots-grid{grid-template-columns:1fr}
+.modal-content{max-width:100%}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="header-left">
+<div class="logo-hawk"><div class="logo-icon"><span></span><span></span></div>HAWK</div>
+<div class="nav-links">
+<a href="/about_us">О НАС</a>
+<a href="/forum">ФОРУМ</a>
+<a href="/marketplace">МАГАЗИН</a>
+<a href="/auction" class="active">АУКЦИОН</a>
+<a href="/topup">ПОПОЛНЕНИЕ</a>
+<a href="/support">ПОДДЕРЖКА</a>
+</div>
+</div>
+<div class="header-right">
+<div class="header-balance hawk-balance">
+<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.31-8.86c-1.77-.45-2.34-.94-2.34-1.67 0-.84.79-1.43 2.1-1.43 1.38 0 1.9.66 1.94 1.64h1.71c-.05-1.34-.87-2.57-2.49-2.97V5H10.9v1.69c-1.51.32-2.72 1.3-2.72 2.81 0 1.79 1.49 2.69 3.66 3.21 1.95.46 2.34 1.15 2.34 1.87 0 .53-.39 1.39-2.1 1.39-1.6 0-2.23-.72-2.32-1.64H8.04c.1 1.7 1.36 2.66 2.86 2.97V19h2.34v-1.67c1.52-.29 2.72-1.16 2.73-2.77-.01-2.2-1.9-2.96-3.66-3.42z"/></svg>
+<span id="header-balance"><!-- BALANCE --></span> $
+</div>
+<a href="/profile">ПРОФИЛЬ</a>
+</div>
+</header>
+
+<div class="main-layout">
+
+<aside class="sidebar">
+<h1>Аукцион</h1>
+<p>Корпорация HAWK выставляет на торги уникальные лоты: прототипы, ограниченные серии и экспериментальное оборудование. Каждый лот — единственный в своём роде.</p>
+<p>Ставки принимаются в реальном времени. Победитель определяется по истечении таймера; ставка в последние 30 секунд продлевает торги. Статусы ваших лотов — в профиле.</p>
+
+<div class="live-indicator">
+<div class="live-dot"></div>
+Торги идут прямо сейчас
+</div>
+
+<div class="info-block">
+<h4><span class="dot"></span>Правила</h4>
+<p>Ставка не может быть ниже текущей цены + минимальный шаг. Отменить ставку нельзя.</p>
+</div>
+<div class="info-block">
+<h4><span class="dot"></span>Оплата</h4>
+<p>Оплата в долларах США. Баланс можно пополнить на странице <a href="/topup">«Пополнение»</a>.</p>
+</div>
+<div class="info-block">
+<h4><span class="dot"></span>Деньги</h4>
+<p>Сумма ставки замораживается на балансе. Если вашу ставку перебили или лот не продан — деньги сразу возвращаются.</p>
+</div>
+</aside>
+
+<main class="auction-main">
+
+<div class="notice" id="notice"></div>
+
+<div class="filters">
+<button class="filter-btn active" data-filter="all">Все лоты</button>
+<button class="filter-btn" data-filter="ending">Скоро закрытие</button>
+<button class="filter-btn" data-filter="hot">Горячие</button>
+<button class="filter-btn" data-filter="rare">Редкие</button>
+<button class="filter-btn" data-filter="favorites">Избранное<span class="filter-count" id="fav-count">0</span></button>
+<button class="filter-btn" data-filter="mine">Мои ставки<span class="filter-count" id="mine-count">0</span></button>
+<a class="admin-new-lot" id="admin-new-lot" href="/auction/create" hidden>+ Новый лот</a>
+</div>
+
+<div class="lots-grid" id="lots-grid"></div>
+
+</main>
+</div>
+
+<!-- МОДАЛКА СТАВКИ -->
+<div class="modal-overlay" id="bid-modal">
+<div class="modal-content">
+<div class="modal-header">
+<div class="modal-title">Сделать ставку</div>
+<button class="modal-close" id="modal-close">&times;</button>
+</div>
+<div class="modal-body">
+<div class="modal-product">
+<strong id="modal-lot-name">—</strong>
+<div class="label">Текущая цена: <span id="modal-current-price">0</span> $</div>
+</div>
+<div class="bid-input-wrap">
+<label class="bid-input-label" for="bid-input">Ваша ставка, $</label>
+<input type="number" id="bid-input" class="bid-input" min="1" step="1">
+<div class="bid-hint">
+<span>Мин. шаг: <strong id="modal-min-step">0</strong> $</span>
+<span>Мин. ставка: <strong id="modal-min-bid">0</strong> $</span>
+</div>
+</div>
+<div class="bid-funds" id="modal-funds"><span>Доступно для ставки</span><span><strong id="modal-available">0</strong> $</span></div>
+<div class="bid-actions">
+<button class="cancel" id="bid-cancel">Отмена</button>
+<button class="confirm" id="bid-confirm">Подтвердить</button>
+</div>
+</div>
+</div>
+</div>
+
+<script type="application/json" id="auction-data"><!-- AUCTION_DATA --></script>
+<script>
+/* ============================================================
+   ДАННЫЕ С СЕРВЕРА (src/auction.py)
+   ============================================================ */
+const BADGE_LABELS = { hot: 'Горячий', new: 'Новый', rare: 'Редкий' };
+const COIN = '<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.31-8.86c-1.77-.45-2.34-.94-2.34-1.67 0-.84.79-1.43 2.1-1.43 1.38 0 1.9.66 1.94 1.64h1.71c-.05-1.34-.87-2.57-2.49-2.97V5H10.9v1.69c-1.51.32-2.72 1.3-2.72 2.81 0 1.79 1.49 2.69 3.66 3.21 1.95.46 2.34 1.15 2.34 1.87 0 .53-.39 1.39-2.1 1.39-1.6 0-2.23-.72-2.32-1.64H8.04c.1 1.7 1.36 2.66 2.86 2.97V19h2.34v-1.67c1.52-.29 2.72-1.16 2.73-2.77-.01-2.2-1.9-2.96-3.66-3.42z"/></svg>';
+const CLOCK = '<svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>';
+const HAMMER = '<svg viewBox="0 0 24 24"><path d="M11 21h-1v-2h1v2zm-4 0h-1v-2h1v2zm8 0h-1v-2h1v2zM12 2C8.13 2 5 5.13 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.87-3.13-7-7-7z"/></svg>';
+
+const SERVER = (() => {
+    try { return JSON.parse(document.getElementById('auction-data').textContent) || {}; }
+    catch (e) { return {}; }
+})();
+
+const state = {
+    lots: [],
+    filter: 'all',
+    balance: 0,
+    watched: new Set(),
+    isAdmin: false,
+    clockSkew: 0,          // serverNow - Date.now(): таймеры идут по часам сервера
+    bidTarget: null,
+    busy: false,
+};
+
+function applyServer(data) {
+    if (!data) return;
+    if (Array.isArray(data.lots)) state.lots = data.lots;
+    if (data.balance !== undefined) state.balance = Math.max(0, Number(data.balance) || 0);
+    if (Array.isArray(data.favorites)) state.watched = new Set(data.favorites.map(Number));
+    if (data.isAdmin !== undefined) state.isAdmin = !!data.isAdmin;
+    if (data.serverNow) state.clockSkew = Number(data.serverNow) - Date.now();
+    const hb = document.getElementById('header-balance');
+    if (hb) hb.textContent = fmt(state.balance);
+}
+
+const lotsGrid = document.getElementById('lots-grid');
+const notice = document.getElementById('notice');
+const bidModal = document.getElementById('bid-modal');
+const bidInput = document.getElementById('bid-input');
+
+/* ============================================================
+   УТИЛИТЫ
+   ============================================================ */
+const fmt = n => Number(n).toLocaleString('ru-RU');
+const now = () => Date.now() + state.clockSkew;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Деньги лидера списываются с баланса в момент ставки (и возвращаются, если ставку
+// перебили), поэтому доступно для новой ставки ровно то, что сейчас на балансе.
+function availableFor() { return state.balance; }
+
+const isUpcoming = lot => lot.status === 'active' && lot.startsAt > now();
+const isLive = lot => lot.status === 'active' && lot.startsAt <= now() && lot.endsAt > now();
+const isFinished = lot => lot.status !== 'active' || lot.endsAt <= now();
+
+function updateFavCount() {
+    document.getElementById('fav-count').textContent = state.watched.size;
+    const mine = document.getElementById('mine-count');
+    if (mine) mine.textContent = state.lots.filter(l => l.myBid > 0).length;
+}
+
+let noticeTimer = null;
+function showNotice(text, type = 'success') {
+    notice.className = 'notice active ' + type;
+    notice.innerHTML = `
+        <svg viewBox="0 0 24 24"><path d="${type === 'success'
+            ? 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'
+            : 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z'
+        }"/></svg>
+        <span>${esc(text)}</span>
+    `;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => notice.classList.remove('active'), 5000);
+}
+
+function formatTime(ms) {
+    if (ms <= 0) return '00:00:00';
+    const total = Math.floor(ms / 1000);
+    const d = Math.floor(total / 86400);
+    const h = Math.floor((total % 86400) / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    const hms = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    return d > 0 ? `${d} д ${hms}` : hms;
+}
+
+function timerText(lot) {
+    if (lot.status === 'cancelled') return 'Снят';
+    if (isFinished(lot)) return 'Завершён';
+    if (isUpcoming(lot)) return 'Старт через ' + formatTime(lot.startsAt - now());
+    return formatTime(lot.endsAt - now());
+}
+
+/* ============================================================
+   РЕНДЕР
+   ============================================================ */
+function leaderLine(lot) {
+    if (isFinished(lot)) {
+        if (lot.status === 'sold') {
+            return lot.isWinner
+                ? `<div class="lot-leader win"><div class="lot-leader-icon">★</div>Вы выиграли лот за <strong>${fmt(lot.currentPrice)} $</strong></div>`
+                : `<div class="lot-leader"><div class="lot-leader-icon">★</div>Победитель: <strong>${esc(lot.winner)}</strong></div>`;
+        }
+        return `<div class="lot-leader muted"><div class="lot-leader-icon">—</div>${lot.hasBids ? 'Резервная цена не достигнута' : 'Ставок не было'}</div>`;
+    }
+    if (!lot.hasBids) return `<div class="lot-leader muted"><div class="lot-leader-icon">★</div>Ставок пока нет — стартовая цена</div>`;
+    if (lot.isLeader) return `<div class="lot-leader me"><div class="lot-leader-icon">★</div>Лидируете <strong>вы</strong></div>`;
+    const outbid = lot.myBid > 0 ? ' <span class="outbid">· вашу ставку перебили</span>' : '';
+    return `<div class="lot-leader"><div class="lot-leader-icon">★</div>Лидирует: <strong>${esc(lot.leader)}</strong>${outbid}</div>`;
+}
+
+function actionButton(lot) {
+    if (isFinished(lot)) return `<button class="btn-bid" disabled>${HAMMER}Торги завершены</button>`;
+    if (isUpcoming(lot)) return `<button class="btn-bid" disabled>${CLOCK}Торги ещё не начались</button>`;
+    if (lot.isLeader) return `<button class="btn-bid" disabled>${HAMMER}Вы лидируете</button>`;
+    const canBid = availableFor(lot) >= lot.minBid;
+    return `<button class="btn-bid" data-action="bid" data-id="${lot.id}" ${canBid ? '' : 'disabled'}>${HAMMER}${canBid ? 'Сделать ставку' : 'Недостаточно средств'}</button>`;
+}
+
+function renderLots() {
+    let filtered = state.lots;
+    if (state.filter === 'ending') {
+        filtered = filtered.filter(l => isLive(l) && l.endsAt - now() < 1000 * 60 * 60);
+    } else if (state.filter === 'hot') {
+        filtered = filtered.filter(l => l.badges.includes('hot'));
+    } else if (state.filter === 'rare') {
+        filtered = filtered.filter(l => l.badges.includes('rare'));
+    } else if (state.filter === 'favorites') {
+        filtered = filtered.filter(l => state.watched.has(l.id));
+    } else if (state.filter === 'mine') {
+        filtered = filtered.filter(l => l.myBid > 0);
+    }
+
+    updateFavCount();
+
+    if (filtered.length === 0) {
+        lotsGrid.innerHTML = state.filter === 'favorites'
+            ? `<div class="empty-lots"><strong>В избранном пока пусто</strong><br>Нажмите ♥ на карточке лота, чтобы добавить его сюда.</div>`
+            : state.lots.length === 0
+                ? `<div class="empty-lots"><strong>Сейчас торгов нет</strong><br>Новые лоты появятся здесь, как только администрация их выставит.</div>`
+                : `<div class="empty-lots">Нет лотов с этим фильтром</div>`;
+        return;
+    }
+
+    lotsGrid.innerHTML = filtered.map(lot => {
+        const finished = isFinished(lot);
+        const urgent = isLive(lot) && lot.endsAt - now() < 1000 * 60 * 15;
+        const isWatched = state.watched.has(lot.id);
+        const canBid = isLive(lot) && !lot.isLeader && availableFor(lot) >= lot.minBid;
+        let fundsNote = '';
+        if (isLive(lot) && !lot.isLeader && !canBid) {
+            fundsNote = `<div class="lot-funds-note">${state.balance > 0
+                ? `Не хватает ${fmt(lot.minBid - availableFor(lot))} $ для минимальной ставки · <a href="/topup">пополнить</a>`
+                : 'Баланс пуст — <a href="/topup">пополните его</a>, чтобы делать ставки'}</div>`;
+        } else if (lot.isLeader) {
+            fundsNote = `<div class="lot-funds-note ok">Ваша ставка ${fmt(lot.myBid)} $ заморожена до конца торгов</div>`;
+        }
+        const buyout = lot.buyout && isLive(lot) && !lot.isLeader
+            ? `<button class="btn-buyout" data-action="buyout" data-id="${lot.id}" ${availableFor(lot) >= lot.buyout ? '' : 'disabled'} title="Купить сразу по блиц-цене">Блиц ${fmt(lot.buyout)} $</button>`
+            : '';
+        const admin = state.isAdmin && lot.status === 'active' && !finished
+            ? `<button class="btn-cancel-lot" data-action="cancel" data-id="${lot.id}">Снять лот</button>` : '';
+        const image = lot.image ? `background-image:url('${esc(lot.image)}')` : '';
+
+        return `
+        <div class="lot-card${finished ? ' finished' : ''}" id="lot-${lot.id}" data-id="${lot.id}">
+            <div class="lot-image" style="${image}">
+                <div class="lot-badges">
+                    ${lot.badges.map(b => `<span class="lot-badge ${b}">${BADGE_LABELS[b]}</span>`).join('')}
+                </div>
+                <div class="lot-timer ${urgent ? 'urgent' : ''}" data-timer-id="${lot.id}">${CLOCK}${timerText(lot)}</div>
+            </div>
+            <div class="lot-body">
+                <h3 class="lot-title">${esc(lot.name)}</h3>
+                <div class="lot-subtitle">${esc(lot.subtitle)}</div>
+
+                <div class="lot-bid-info">
+                    <div class="lot-bid-cell">
+                        <div class="lot-bid-label">${finished && lot.status === 'sold' ? 'Продан за' : lot.hasBids ? 'Текущая цена' : 'Стартовая цена'}</div>
+                        <div class="lot-bid-value">${COIN}${fmt(lot.currentPrice)}</div>
+                    </div>
+                    <div class="lot-bid-cell">
+                        <div class="lot-bid-label">Мин. шаг</div>
+                        <div class="lot-bid-value step">
+                            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+                            ${fmt(lot.minStep)}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lot-bidders">
+                    <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                    <strong>${lot.bidders}</strong> участников · ставок: <strong>${lot.bids}</strong>
+                </div>
+
+                ${leaderLine(lot)}
+
+                ${fundsNote}
+                <div class="lot-actions">
+                    ${actionButton(lot)}
+                    <button class="btn-watch ${isWatched ? 'active' : ''}" data-action="watch" data-id="${lot.id}" title="${isWatched ? 'Убрать из избранного' : 'В избранное'}" aria-pressed="${isWatched}">
+                        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    </button>
+                </div>
+                ${buyout || admin ? `<div class="lot-actions extra">${buyout}${admin}</div>` : ''}
+            </div>
+        </div>
+        `;
+    }).join('');
+}
+
+/* ============================================================
+   ТАЙМЕРЫ И ОБНОВЛЕНИЕ С СЕРВЕРА
+   ============================================================ */
+let refreshPending = false;
+function updateTimers() {
+    let needRefresh = false;
+    state.lots.forEach(lot => {
+        const el = document.querySelector(`[data-timer-id="${lot.id}"]`);
+        if (!el) return;
+        if (lot.status === 'active' && (lot.endsAt <= now() || (lot.startsAt > now() - 1000 && lot.startsAt <= now()))) {
+            needRefresh = true;  // торги закончились или начались — берём итог у сервера
+        }
+        el.classList.toggle('urgent', isLive(lot) && lot.endsAt - now() < 1000 * 60 * 15);
+        el.innerHTML = CLOCK + timerText(lot);
+    });
+    if (needRefresh && !refreshPending) {
+        refreshPending = true;
+        setTimeout(() => refresh().finally(() => { refreshPending = false; }), 1200);
+    }
+}
+setInterval(updateTimers, 1000);
+
+async function refresh() {
+    if (state.busy || bidModal.classList.contains('active')) return;
+    try {
+        const res = await fetch('/auction/lots', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } });
+        if (res.status === 401) { location.href = '/login'; return; }
+        const data = await res.json();
+        if (data && data.ok) { applyServer(data); renderLots(); }
+    } catch (e) { /* сеть пропала — попробуем в следующий раз */ }
+}
+// Чужие ставки появляются без перезагрузки страницы
+setInterval(() => { if (!document.hidden) refresh(); }, 10000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+
+async function postForm(url, data) {
+    const res = await fetch(url, {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' },
+        body: new URLSearchParams(data),
+    });
+    if (res.status === 401) { location.href = '/login'; throw new Error('Нужно войти'); }
+    const json = await res.json().catch(() => null);
+    if (!json) throw new Error('Ошибка сервера (' + res.status + ')');
+    return json;
+}
+
+/* ============================================================
+   ФИЛЬТРЫ
+   ============================================================ */
+document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.filter = btn.dataset.filter;
+        renderLots();
+    });
+});
+
+/* ============================================================
+   ДЕЙСТВИЯ
+   ============================================================ */
+lotsGrid.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+
+    const action = btn.dataset.action;
+    const id = parseInt(btn.dataset.id);
+    const lot = state.lots.find(l => l.id === id);
+    if (!lot) return;
+
+    if (action === 'watch') { toggleFavorite(lot); return; }
+    if (action === 'cancel') { cancelLot(lot); return; }
+
+    if (action === 'buyout') {
+        if (!confirm(`Купить «${lot.name}» сразу за ${fmt(lot.buyout)} $? Торги по лоту закончатся.`)) return;
+        sendBid(lot, lot.buyout);
+        return;
+    }
+
+    if (action === 'bid') {
+        const available = availableFor(lot);
+        if (available < lot.minBid) {
+            showNotice('Недостаточно средств для ставки на этот лот. Пополните баланс.', 'error');
+            return;
+        }
+        state.bidTarget = lot;
+        document.getElementById('modal-lot-name').textContent = lot.name;
+        document.getElementById('modal-current-price').textContent = fmt(lot.currentPrice);
+        document.getElementById('modal-min-step').textContent = fmt(lot.minStep);
+        document.getElementById('modal-min-bid').textContent = fmt(lot.minBid);
+        bidInput.value = lot.minBid;
+        bidInput.min = lot.minBid;
+        bidInput.max = available;
+        document.getElementById('modal-available').textContent = fmt(available);
+        updateBidFunds();
+        bidModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        setTimeout(() => bidInput.select(), 100);
+    }
+});
+
+/* ============================================================
+   ИЗБРАННОЕ
+   ============================================================ */
+async function toggleFavorite(lot) {
+    const makeFavorite = !state.watched.has(lot.id);
+    const apply = fav => {
+        if (fav) state.watched.add(lot.id); else state.watched.delete(lot.id);
+        renderLots();
+    };
+    apply(makeFavorite);  // сразу показываем результат, при ошибке откатываем
+
+    try {
+        const data = await postForm('/auction/favorite', { lot_id: lot.id, favorite: makeFavorite ? '1' : '0' });
+        if (!data.ok) throw new Error(data.error || 'Ошибка сервера');
+        state.watched = new Set(data.favorites.map(Number));
+        renderLots();
+        showNotice(makeFavorite
+            ? `Лот «${lot.name}» добавлен в избранное — его статус виден в профиле`
+            : `Лот «${lot.name}» убран из избранного`, 'success');
+    } catch (err) {
+        apply(!makeFavorite);
+        showNotice(`Не удалось обновить избранное: ${err.message}`, 'error');
+    }
+}
+
+async function cancelLot(lot) {
+    const reason = prompt(`Снять лот «${lot.name}» с торгов? Ставка лидера вернётся ему на баланс.\n\nПричина (необязательно):`, '');
+    if (reason === null) return;
+    try {
+        const data = await postForm('/auction/cancel', { lot_id: lot.id, reason });
+        if (!data.ok) throw new Error(data.error);
+        applyServer(data); renderLots();
+        showNotice(data.message, 'success');
+    } catch (err) { showNotice(`Не удалось снять лот: ${err.message}`, 'error'); }
+}
+
+/* ============================================================
+   МОДАЛКА СТАВКИ
+   ============================================================ */
+function updateBidFunds() {
+    const lot = state.bidTarget;
+    if (!lot) return;
+    const value = parseInt(bidInput.value);
+    const tooMuch = !isNaN(value) && value > availableFor(lot);
+    document.getElementById('modal-funds').classList.toggle('insufficient', tooMuch);
+    document.getElementById('bid-confirm').disabled = tooMuch || state.busy;
+}
+bidInput.addEventListener('input', updateBidFunds);
+
+function closeBidModal() {
+    bidModal.classList.remove('active');
+    document.body.style.overflow = '';
+    state.bidTarget = null;
+}
+
+document.getElementById('modal-close').addEventListener('click', closeBidModal);
+document.getElementById('bid-cancel').addEventListener('click', closeBidModal);
+
+bidModal.addEventListener('click', e => {
+    if (e.target === bidModal) closeBidModal();
+});
+
+async function sendBid(lot, value) {
+    if (state.busy) return;
+    state.busy = true;
+    const confirmBtn = document.getElementById('bid-confirm');
+    confirmBtn.disabled = true;
+    try {
+        const data = await postForm('/auction/bid', { lot_id: lot.id, amount: value });
+        applyServer(data);
+        if (data.ok) {
+            closeBidModal();
+            showNotice(data.message, 'success');
+        } else {
+            showNotice(data.error || 'Ставка не принята', 'error');
+            const fresh = state.lots.find(l => l.id === lot.id);
+            if (state.bidTarget && fresh) {   // цена могла измениться — обновим модалку
+                state.bidTarget = fresh;
+                document.getElementById('modal-current-price').textContent = fmt(fresh.currentPrice);
+                document.getElementById('modal-min-bid').textContent = fmt(fresh.minBid);
+                document.getElementById('modal-available').textContent = fmt(availableFor(fresh));
+                bidInput.min = fresh.minBid;
+                if (parseInt(bidInput.value) < fresh.minBid) bidInput.value = fresh.minBid;
+            }
+        }
+        renderLots();
+    } catch (err) {
+        showNotice(`Ставка не отправлена: ${err.message}`, 'error');
+    } finally {
+        state.busy = false;
+        updateBidFunds();
+    }
+}
+
+document.getElementById('bid-confirm').addEventListener('click', () => {
+    const lot = state.bidTarget;
+    if (!lot) return;
+    const value = parseInt(bidInput.value);
+    if (isNaN(value) || value < lot.minBid) {
+        showNotice(`Ставка должна быть не менее ${fmt(lot.minBid)} $`, 'error');
+        return;
+    }
+    if (value > availableFor(lot)) {
+        showNotice(`Недостаточно средств: доступно ${fmt(availableFor(lot))} $, ставка ${fmt(value)} $`, 'error');
+        updateBidFunds();
+        return;
+    }
+    sendBid(lot, value);
+});
+
+bidInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+        document.getElementById('bid-confirm').click();
+    }
+});
+
+/* ============================================================
+   ИНИЦИАЛИЗАЦИЯ
+   ============================================================ */
+applyServer(SERVER);
+if (state.isAdmin) document.getElementById('admin-new-lot')?.removeAttribute('hidden');
+renderLots();
+if (location.hash.startsWith('#lot-')) {
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'center' });
+}
+if (new URLSearchParams(location.search).get('created')) showNotice('Лот опубликован и уже в списке аукциона', 'success');
+</script>
+</body>
+</html>

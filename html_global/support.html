@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Поддержка - HAWK</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eef1f5; color: #1c3d5a;
+            height: 100vh; overflow: hidden;
+            display: flex; flex-direction: column;
+        }
+        header {
+            background-color: #eef1f5; padding: 15px 40px;
+            display: flex; align-items: center;
+            justify-content: space-between;
+            font-size: 14px; text-transform: uppercase;
+            letter-spacing: 1px; border-bottom: 1px solid #d1d5db;
+            flex-shrink: 0;
+        }
+        .header-left {
+            display: flex; align-items: center;
+            gap: 20px; font-weight: bold;
+        }
+        .logo-hawk {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 22px; font-weight: 900; color: #2563eb;
+            letter-spacing: 2px; text-transform: uppercase;
+            font-family: 'Arial Black', Impact, sans-serif;
+        }
+        .logo-icon { display: flex; gap: 2px; align-items: center; }
+        .logo-icon span {
+            display: block; width: 0; height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-bottom: 10px solid #2563eb;
+        }
+        .logo-icon span:first-child { transform: rotate(-30deg); }
+        .logo-icon span:last-child { transform: rotate(30deg); }
+        .nav-links { display: flex; gap: 30px; margin-left: 20px; }
+        .nav-links a {
+            text-decoration: none; color: #1c3d5a;
+            font-weight: 600; opacity: 0.6; transition: opacity 0.2s;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            opacity: 1; color: #2563eb;
+        }
+        .header-right {
+            display: flex; align-items: center;
+            gap: 20px; font-weight: 600;
+        }
+        .header-right a { text-decoration: none; color: #2563eb; font-weight: 600; }
+
+        .main-layout {
+            display: flex; flex: 1;
+            overflow: hidden; padding: 30px 40px;
+            gap: 30px; max-width: 1200px;
+            margin: 0 auto; width: 100%;
+        }
+        .sidebar {
+            width: 320px; flex-shrink: 0;
+            padding-top: 10px; position: relative;
+        }
+        .sidebar h1 {
+            font-size: 24px; margin-bottom: 20px;
+            text-transform: uppercase; color: #0f172a;
+        }
+        .sidebar p {
+            font-size: 13px; line-height: 1.6;
+            margin-bottom: 15px; color: #4a5568;
+            text-align: justify;
+        }
+        .sidebar::before {
+            content: ''; position: absolute;
+            left: -20px; top: 50px;
+            width: 4px; height: 60px; background: #ef4444;
+        }
+        .contact-card {
+            background: #ffffff; border-radius: 6px;
+            padding: 15px; margin-bottom: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            border-left: 3px solid #2563eb;
+        }
+        .contact-card h4 {
+            font-size: 12px; font-weight: 800;
+            text-transform: uppercase; color: #0f172a;
+            margin-bottom: 5px; letter-spacing: 0.5px;
+        }
+        .contact-card p {
+            font-size: 12px; color: #64748b;
+            margin: 0; line-height: 1.4;
+        }
+
+        .support-content {
+            flex: 1; overflow-y: auto; padding-right: 10px;
+        }
+        .support-form {
+            background: #ffffff; border-radius: 6px;
+            padding: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: relative; overflow: hidden;
+        }
+        .support-form::before {
+            content: ''; display: block; height: 4px;
+            background: #ef4444; position: absolute;
+            top: 0; left: 0; right: 0;
+        }
+        .form-title {
+            font-size: 20px; font-weight: 800;
+            text-transform: uppercase; color: #0f172a;
+            margin-bottom: 5px; letter-spacing: 1px;
+        }
+        .form-sub {
+            font-size: 12px; color: #64748b;
+            text-transform: uppercase; letter-spacing: 1px;
+            margin-bottom: 25px;
+        }
+        .input-group {
+            display: flex; flex-direction: column;
+            gap: 5px; margin-bottom: 15px;
+        }
+        .input-group label {
+            font-size: 10px; color: #64748b;
+            text-transform: uppercase; font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            padding: 12px; border: 1px solid #cbd5e1;
+            border-radius: 4px; font-size: 14px;
+            color: #1e293b; background: #f8fafc;
+            outline: none; font-family: inherit;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .input-group input:focus,
+        .input-group select:focus,
+        .input-group textarea:focus {
+            border-color: #2563eb; background: #ffffff;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+        }
+        .input-group textarea {
+            resize: vertical; min-height: 120px;
+        }
+        .submit-btn {
+            width: 100%; background-color: #2563eb;
+            color: white; border: none; padding: 14px;
+            font-size: 13px; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 1px;
+            border-radius: 4px; cursor: pointer;
+            margin-top: 5px; transition: background 0.2s;
+        }
+        .submit-btn:hover { background-color: #1d4ed8; }
+
+        /* HAWK: поддержка из профиля */
+        .back-link {
+            display: inline-flex; align-items: center; gap: 6px;
+            margin-bottom: 18px; font-size: 12px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: .5px;
+            color: #2563eb; text-decoration: none;
+        }
+        .back-link:hover { text-decoration: underline; }
+        .support-notice, .support-error {
+            padding: 12px 14px; border-radius: 4px; margin-bottom: 18px;
+            font-size: 13px; font-weight: 600; line-height: 1.4;
+        }
+        .support-notice { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+        .support-error { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+        .tickets {
+            background: #ffffff; border-radius: 6px; padding: 24px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-top: 20px;
+        }
+        .tickets-title {
+            font-size: 14px; font-weight: 800; text-transform: uppercase;
+            letter-spacing: 1px; color: #0f172a; margin-bottom: 14px;
+        }
+        .ticket { border-top: 1px solid #e2e8f0; padding: 12px 0; }
+        .ticket:first-of-type { border-top: none; padding-top: 0; }
+        .ticket-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+        .ticket-id { font-size: 12px; font-weight: 800; color: #64748b; }
+        .ticket-status { font-size: 11px; font-weight: 800; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; background: #fffbeb; color: #92400e; }
+        .ticket-status.closed { background: #f0fdf4; color: #166534; }
+        .ticket-topic { font-size: 14px; font-weight: 700; color: #0f172a; }
+        .ticket-text { font-size: 13px; color: #475569; margin-top: 4px; line-height: 1.45; overflow-wrap: anywhere; }
+        .ticket-date { font-size: 11px; color: #94a3b8; margin-top: 6px; overflow-wrap: anywhere; }
+        .ticket-empty { font-size: 13px; color: #94a3b8; }
+        .admin-tickets { margin: 0 0 20px; border-top: 4px solid #0f172a; }
+        .admin-tickets .tickets-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .admin-badge-mini { font-size: 10px; letter-spacing: .5px; background: #0f172a; color: #fff; padding: 3px 7px; border-radius: 3px; }
+        .tickets-count { margin-left: auto; font-size: 11px; font-weight: 700; color: #64748b; letter-spacing: .3px; text-transform: none; }
+        .ticket-author { color: #2563eb; }
+        .ticket-text.full { white-space: pre-wrap; }
+        .ticket-date a { color: #2563eb; text-decoration: none; }
+        .ticket-date a:hover { text-decoration: underline; }
+        .ticket-actions { margin-top: 10px; }
+        .ticket-btn {
+            padding: 7px 12px; border-radius: 4px; cursor: pointer;
+            font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px;
+            font-family: inherit; background: #0f172a; color: #fff; border: 1px solid #0f172a;
+            transition: background .2s;
+        }
+        .ticket-btn:hover { background: #1e293b; }
+        .ticket-btn.reopen { background: #fff; color: #1d4ed8; border-color: #bfdbfe; }
+        .ticket-btn.reopen:hover { background: #eff6ff; }
+        .ticket-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <div class="logo-hawk">
+                <div class="logo-icon"><span></span><span></span></div>
+                HAWK
+            </div>
+            <div class="nav-links">
+                <a href="/about_us">О НАС</a>
+                <a href="/forum">ФОРУМ</a>
+                <a href="/marketplace">МАГАЗИН</a>
+                <a href="/auction">АУКЦИОН</a>
+                <a href="/topup">ПОПОЛНЕНИЕ</a>
+                <a href="/support" class="active" aria-current="page">ПОДДЕРЖКА</a>
+            </div>
+        </div>
+        <div class="header-right">
+            <a href="/profile">ПРОФИЛЬ</a>
+            <a href="/logout" class="header-mobile-extra">ВЫЙТИ</a>
+        </div>
+    </header>
+
+    <div class="main-layout">
+        <aside class="sidebar">
+            <h1>ПОДДЕРЖКА</h1>
+            <p>Свяжитесь с нами, если у вас возникли проблемы с доступом, заказом или работой терминала.</p>
+            <p>Среднее время ответа — 24 часа. В экстренных случаях используйте прямой канал связи.</p>
+
+            <div class="contact-card">
+                <h4>Отдел кадров</h4>
+                <p>hr@hawk.corp · внутр. 101</p>
+            </div>
+            <div class="contact-card">
+                <h4>Отдел безопасности</h4>
+                <p>sec@hawk.corp · внутр. 911</p>
+            </div>
+            <div class="contact-card">
+                <h4>Техническая поддержка</h4>
+                <p>tech@hawk.corp · внутр. 555</p>
+            </div>
+        </aside>
+
+        <div class="support-content">
+            <!-- ADMIN_TICKETS -->
+            <div class="support-form">
+                <div class="form-title">Обращение в поддержку</div>
+                <div class="form-sub">HAWK · СЛУЖБА ЗАБОТЫ</div>
+                <!-- NOTICE -->
+                <!-- ERROR -->
+                <form method="POST" action="/support">
+                    <div class="input-group">
+                        <label for="topic">Тема обращения</label>
+                        <select id="topic" name="topic" required><!-- TOPIC_OPTIONS --></select>
+                    </div>
+                    <div class="input-group">
+                        <label for="email">Контактная почта</label>
+                        <input type="email" id="email" name="email" autocomplete="email" placeholder="agent@hawk.corp" value="<!-- EMAIL -->" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="message">Описание проблемы</label>
+                        <textarea id="message" name="message" placeholder="Опишите ситуацию как можно подробнее..." minlength="10" maxlength="4000" required><!-- MESSAGE_TEXT --></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">Отправить обращение</button>
+                </form>
+            </div>
+            <section class="tickets" aria-labelledby="tickets-title">
+                <div class="tickets-title" id="tickets-title">Мои обращения</div>
+                <!-- TICKETS -->
+            </section>
+        </div>
+    </div>
+</body>
+</html>

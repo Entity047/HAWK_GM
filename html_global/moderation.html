@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Модерация продавцов - HAWK</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eef1f5; color: #1c3d5a;
+            min-height: 100vh; display: flex; flex-direction: column;
+        }
+
+        /* ---------- HEADER ---------- */
+        header.site {
+            background-color: #eef1f5; padding: 15px 40px;
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 14px; text-transform: uppercase; letter-spacing: 1px;
+            border-bottom: 1px solid #d1d5db; position: sticky; top: 0; z-index: 20;
+        }
+        .header-left { display: flex; align-items: center; gap: 20px; font-weight: bold; }
+        .logo-hawk {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 22px; font-weight: 900; color: #2563eb; letter-spacing: 2px;
+            font-family: 'Arial Black', Impact, sans-serif; text-decoration: none;
+        }
+        .logo-icon { display: flex; gap: 2px; align-items: center; }
+        .logo-icon span {
+            display: block; width: 0; height: 0;
+            border-left: 5px solid transparent; border-right: 5px solid transparent;
+            border-bottom: 10px solid #2563eb;
+        }
+        .logo-icon span:first-child { transform: rotate(-30deg); }
+        .logo-icon span:last-child { transform: rotate(30deg); }
+        .nav-links { display: flex; gap: 30px; margin-left: 20px; }
+        .nav-links a { text-decoration: none; color: #1c3d5a; font-weight: 600; opacity: .6; }
+        .nav-links a:hover { opacity: 1; color: #2563eb; }
+        .header-right { display: flex; align-items: center; gap: 20px; font-weight: 600; }
+        .header-right a { text-decoration: none; color: #2563eb; font-weight: 600; }
+
+        /* ---------- LAYOUT ---------- */
+        main {
+            width: 100%; max-width: 1180px; margin: 0 auto;
+            padding: 30px 40px 60px; display: flex; flex-direction: column; gap: 18px;
+        }
+        .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+        .page-head h1 {
+            font-size: 22px; text-transform: uppercase; color: #0f172a;
+            letter-spacing: 1px; font-weight: 900; position: relative;
+        }
+        .page-head h1::before {
+            content: ''; position: absolute; left: -20px; top: -4px;
+            width: 4px; height: 36px; background: #ef4444;
+        }
+        .page-head p { font-size: 13px; color: #475569; margin-top: 6px; }
+        .filters { display: flex; gap: 6px; }
+        .filters a {
+            font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
+            text-decoration: none; color: #475569; padding: 8px 12px; border-radius: 4px;
+            border: 1px solid #cbd5e1; background: #fff; min-height: 36px; display: inline-flex; align-items: center;
+        }
+        .filters a.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+
+        .notice { padding: 12px 14px; border-radius: 4px; font-size: 13px; font-weight: 600; }
+        .notice.ok { background: #f0fdf4; border: 1px solid #bbf7d0; color: #14532d; }
+        .notice.err { background: #fef2f2; border: 1px solid #fecaca; color: #7f1d1d; }
+        .empty-state {
+            background: #fff; border: 1px dashed #cbd5e1; border-radius: 6px;
+            padding: 40px 20px; text-align: center; color: #64748b; font-size: 14px;
+        }
+
+        /* ---------- КАРТОЧКА ЗАЯВКИ ---------- */
+        .app-card {
+            background: #fff; border: 1px solid #e2e8f0; border-radius: 6px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, .04); overflow: hidden;
+        }
+        .app-card.pending { border-top: 3px solid #f59e0b; }
+        .app-card.approved { border-top: 3px solid #22c55e; }
+        .app-card.rejected { border-top: 3px solid #ef4444; }
+        .app-head {
+            display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+            padding: 14px 18px; border-bottom: 1px solid #f1f5f9;
+        }
+        .app-title { font-weight: 800; color: #0f172a; font-size: 15px; }
+        .app-date { font-size: 12px; color: #64748b; margin-top: 2px; }
+        .app-badge {
+            font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .4px;
+            padding: 4px 8px; border-radius: 4px; white-space: nowrap;
+        }
+        .app-badge.pending { background: #fef3c7; color: #92400e; }
+        .app-badge.approved { background: #dcfce7; color: #166534; }
+        .app-badge.rejected { background: #fee2e2; color: #991b1b; }
+        .app-body { display: grid; grid-template-columns: 300px 1fr; gap: 18px; padding: 16px 18px; }
+        .requisites {
+            display: grid; gap: 6px; align-content: start; font-size: 12px; color: #475569;
+            background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 10px 12px;
+        }
+        .requisites div { display: flex; justify-content: space-between; gap: 10px; }
+        .requisites span { flex-shrink: 0; }
+        .requisites b { color: #0f172a; text-align: right; overflow-wrap: anywhere; }
+
+        .docs { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+        .doc-type { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: #334155; margin-bottom: 6px; }
+        .doc-files { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+        .doc-file {
+            display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: #0f172a;
+            border: 1px solid #e2e8f0; border-radius: 4px; padding: 6px; background: #fff; min-width: 0;
+        }
+        .doc-file:hover, .doc-file:focus-visible { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); outline: none; }
+        .doc-file img, .doc-file .pdf {
+            width: 100%; height: 90px; object-fit: cover; border-radius: 3px; background: #f1f5f9;
+        }
+        .doc-file .pdf {
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 900; color: #b91c1c; background: #fef2f2; letter-spacing: 1px;
+        }
+        .doc-file-name { font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .doc-file-size { font-size: 10px; color: #64748b; }
+        .empty { font-size: 12px; color: #94a3b8; }
+
+        .decide { display: flex; flex-direction: column; gap: 6px; padding: 0 18px 16px; }
+        .decide label { font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: .4px; }
+        .decide textarea {
+            width: 100%; resize: vertical; font: inherit; font-size: 13px; padding: 8px 10px;
+            border: 1px solid #cbd5e1; border-radius: 4px; color: #0f172a;
+        }
+        .decide textarea:focus { outline: 2px solid #2563eb; outline-offset: 0; border-color: #2563eb; }
+        .decide-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+        .btn {
+            border: none; border-radius: 4px; padding: 10px 18px; min-height: 40px; cursor: pointer;
+            font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px;
+        }
+        .btn-primary { background: #2563eb; color: #fff; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-danger { background: #fff; color: #b91c1c; border: 1px solid #fecaca; }
+        .btn-danger:hover { background: #fef2f2; }
+        .decided { padding: 0 18px 16px; font-size: 12px; color: #64748b; }
+
+        @media (max-width: 860px) {
+            header.site { padding: 12px 16px; }
+            .nav-links { display: none; }
+            main { padding: 20px 16px 40px; }
+            .page-head h1::before { display: none; }
+            .app-body { grid-template-columns: 1fr; padding: 14px; }
+            .app-head { padding: 12px 14px; }
+            .decide, .decided { padding: 0 14px 14px; }
+            .decide-buttons .btn { flex: 1; min-height: 44px; }
+            .doc-files { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+        }
+    </style>
+</head>
+<body>
+    <header class="site">
+        <div class="header-left">
+            <a class="logo-hawk" href="/about_us">
+                <div class="logo-icon"><span></span><span></span></div>
+                HAWK
+            </a>
+            <nav class="nav-links">
+                <a href="/about_us">О НАС</a>
+                <a href="/forum">ФОРУМ</a>
+                <a href="/marketplace">МАГАЗИН</a>
+                <a href="/auction">АУКЦИОН</a>
+                <a href="/topup">ПОПОЛНЕНИЕ</a>
+                <a href="/support">ПОДДЕРЖКА</a>
+            </nav>
+        </div>
+        <div class="header-right">
+            <a href="/profile">ПРОФИЛЬ</a>
+        </div>
+    </header>
+
+    <main>
+        <div class="page-head">
+            <div>
+                <h1>Модерация продавцов</h1>
+                <p>На проверке: <strong><!-- PENDING_COUNT --></strong>. Откройте документы, сверьте их с реквизитами и примите решение.</p>
+            </div>
+            <nav class="filters" aria-label="Фильтр заявок">
+                <a href="/moderation"<!-- FILTER_PENDING -->>На проверке</a>
+                <a href="/moderation?all=1"<!-- FILTER_ALL -->>Все заявки</a>
+            </nav>
+        </div>
+
+        <!-- NOTICE -->
+
+        <!-- APPLICATIONS -->
+
+        <!-- BANS -->
+    </main>
+</body>
+</html>

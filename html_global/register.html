@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация - HAWK</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eef1f5;
+            color: #1c3d5a;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: transparent;
+            padding: 20px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            flex-shrink: 0;
+        }
+
+        .logo-hawk {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 22px;
+            font-weight: 900;
+            color: #2563eb;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-family: 'Arial Black', Impact, sans-serif;
+        }
+        .logo-icon { display: flex; gap: 2px; align-items: center; }
+        .logo-icon span {
+            display: block;
+            width: 0; height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-bottom: 10px solid #2563eb;
+        }
+        .logo-icon span:first-child { transform: rotate(-30deg); }
+        .logo-icon span:last-child { transform: rotate(30deg); }
+
+        .login-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: #ffffff;
+            border-radius: 6px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 460px;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-card::before {
+            content: '';
+            display: block;
+            height: 4px;
+            background: #ef4444;
+            position: absolute;
+            top: 0; left: 0; right: 0;
+        }
+
+        .login-title {
+            font-size: 26px;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: #0f172a;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .login-sub {
+            font-size: 11px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+        }
+
+        .login-error {
+            background: #fef2f2;
+            border: 1px solid #fca5a5;
+            color: #b91c1c;
+            font-size: 12px;
+            padding: 10px 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 12px;
+        }
+        .input-row .input-group {
+            flex: 1;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            font-size: 10px;
+            color: #64748b;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group input {
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #1e293b;
+            background: #f8fafc;
+            outline: none;
+            transition: border-color 0.2s, background 0.2s;
+            width: 100%;
+        }
+
+        .input-group input:focus {
+            border-color: #2563eb;
+            background: #ffffff;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+        }
+
+        .input-hint {
+            font-size: 10px;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+
+        .login-btn {
+            width: 100%;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 5px;
+            transition: background 0.2s;
+        }
+
+        .login-btn:hover { background-color: #1d4ed8; }
+        .login-btn:active { transform: translateY(1px); }
+
+        .switch-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .switch-link a {
+            color: #2563eb;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .switch-link a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-hawk">
+            <div class="logo-icon"><span></span><span></span></div>
+            HAWK
+        </div>
+        <span style="color:#94a3b8; font-weight:600; font-size:12px;">ГЛОБАЛЬНЫЙ РЫНОК</span>
+    </header>
+
+    <div class="login-wrapper">
+        <div class="login-card">
+            <div class="login-title">РЕГИСТРАЦИЯ</div>
+            <div class="login-sub">HAWK · НОВЫЙ АККАУНТ</div>
+
+            <!-- ERROR -->
+
+            <form method="POST" action="/register">
+                <div class="input-group">
+                    <label for="username">Логин</label>
+                    <input type="text" id="username" name="username" placeholder="agent_007" value="" required autofocus
+                           pattern="[A-Za-z0-9_\-]{3,32}" title="3–32 символа: латиница, цифры, _ и -">
+                    <span class="input-hint">3–32 символа: латиница, цифры, _ и -</span>
+                </div>
+
+                <div class="input-group">
+                    <label for="display_name">Отображаемое имя (по желанию)</label>
+                    <input type="text" id="display_name" name="display_name" placeholder="Ivan" value="">
+                </div>
+
+                <div class="input-group">
+                    <label for="email">Почта (по желанию)</label>
+                    <input type="email" id="email" name="email" placeholder="agent@hawk.corp" value="">
+                </div>
+
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="password">Пароль</label>
+                        <input type="password" id="password" name="password" placeholder="••••••••" required minlength="6">
+                    </div>
+                    <div class="input-group">
+                        <label for="confirm">Подтверждение</label>
+                        <input type="password" id="confirm" name="confirm" placeholder="••••••••" required minlength="6">
+                    </div>
+                </div>
+
+                <button type="submit" class="login-btn">Создать аккаунт</button>
+            </form>
+
+            <div class="switch-link">
+                Уже есть аккаунт? <a href="/login">Войти</a>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

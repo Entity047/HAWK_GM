@@ -1,0 +1,274 @@
+<!-- 502 Bad Gateway -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Ошибка шлюза - HAWK</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #eef1f5; color: #1c3d5a;
+    height: 100vh; overflow: hidden;
+    display: flex; flex-direction: column;
+}
+header {
+    padding: 20px 40px; display: flex;
+    align-items: center; justify-content: space-between;
+    font-size: 14px; text-transform: uppercase; letter-spacing: 1px;
+}
+.logo-hawk {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 22px; font-weight: 900; color: #2563eb;
+    letter-spacing: 2px; text-transform: uppercase;
+    font-family: 'Arial Black', Impact, sans-serif;
+}
+.logo-icon { display: flex; gap: 2px; align-items: center; }
+.logo-icon span {
+    display: block; width: 0; height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-bottom: 10px solid #2563eb;
+}
+.logo-icon span:first-child { transform: rotate(-30deg); }
+.logo-icon span:last-child { transform: rotate(30deg); }
+
+.error-wrapper {
+    flex: 1; display: flex;
+    align-items: center; justify-content: center;
+    padding: 20px; position: relative;
+}
+.error-card {
+    background: #ffffff; border-radius: 6px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    max-width: 520px; width: 100%;
+    padding: 50px 40px; text-align: center;
+    position: relative; overflow: hidden;
+}
+.error-card::before {
+    content: ''; display: block; height: 4px;
+    background: #ef4444; position: absolute;
+    top: 0; left: 0; right: 0;
+}
+.error-code {
+    font-size: 96px; font-weight: 900;
+    color: #2563eb; line-height: 1;
+    font-family: 'Arial Black', Impact, sans-serif;
+    letter-spacing: -4px; margin-bottom: 10px;
+}
+.error-card.warn::before { background: #f59e0b; }
+.error-card.warn .error-code { color: #f59e0b; }
+.error-card.danger::before { background: #ef4444; }
+.error-card.danger .error-code { color: #ef4444; }
+
+.error-title {
+    font-size: 20px; font-weight: 800;
+    text-transform: uppercase; color: #0f172a;
+    letter-spacing: 1px; margin-bottom: 10px;
+}
+.error-text {
+    font-size: 14px; color: #64748b;
+    line-height: 1.6; margin-bottom: 20px;
+}
+.error-tech {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 4px;
+    padding: 12px 16px;
+    text-align: left;
+    font-family: monospace;
+    font-size: 11px;
+    color: #64748b;
+    line-height: 1.6;
+    margin-bottom: 24px;
+    word-break: break-all;
+}
+.error-tech .tech-label {
+    color: #94a3b8;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 9px;
+    margin-right: 6px;
+}
+.error-actions {
+    display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+}
+.btn {
+    display: inline-block; padding: 12px 24px;
+    font-size: 12px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 1px;
+    border-radius: 4px; text-decoration: none;
+    transition: background 0.2s, border-color 0.2s;
+    cursor: pointer; border: none;
+}
+.btn-primary { background: #2563eb; color: white; }
+.btn-primary:hover { background: #1d4ed8; }
+.btn-outline {
+    background: transparent; color: #1c3d5a;
+    border: 1px solid #cbd5e1;
+}
+.btn-outline:hover { background: #f1f5f9; border-color: #94a3b8; }
+
+/* HAWK: responsive layout and touch controls */
+html { -webkit-text-size-adjust: 100%; }
+.mobile-menu { display: none; }
+.users-table-scroll { max-width: 100%; overflow-x: auto; }
+.mobile-menu :focus-visible, .users-table-scroll:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+}
+
+@media (min-width: 901px) and (max-width: 1100px) {
+    header { padding-inline: 20px; }
+    header .header-left, header .header-right { gap: 12px; }
+    header .nav-links { margin-left: 0; gap: 14px; }
+}
+
+@media (max-width: 900px) {
+    body { height: auto; min-height: 100svh; overflow: visible; overflow-wrap: anywhere; }
+    header {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: #eef1f5;
+        min-height: 64px;
+        gap: 8px;
+        padding: max(9px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 9px max(14px, env(safe-area-inset-left));
+        font-size: 11px;
+        letter-spacing: .4px;
+    }
+    header .logo-hawk { font-size: 20px; gap: 6px; }
+    header .header-left { min-width: 0; gap: 0; }
+    header .header-right { gap: 8px; }
+    header .nav-links, header .header-balance, header .admin-badge,
+    .header-mobile-extra, .header-divider { display: none; }
+    header .header-right > a[href="/profile"] { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 4px; }
+    .mobile-menu { display: block; }
+    .mobile-menu summary {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 44px;
+        min-width: 44px;
+        padding-inline: 9px;
+        list-style: none;
+        cursor: pointer;
+        color: #1c3d5a;
+        background: #fff;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font-weight: 700;
+    }
+    .mobile-menu summary::-webkit-details-marker { display: none; }
+    .mobile-menu summary svg { width: 18px; height: 18px; }
+    .mobile-menu[open] summary { color: #2563eb; border-color: #2563eb; }
+    .mobile-menu nav {
+        position: absolute;
+        inset: 100% 0 auto;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        max-height: 65dvh;
+        overflow: auto;
+        padding: 12px max(14px, env(safe-area-inset-right)) 14px max(14px, env(safe-area-inset-left));
+        background: #eef1f5;
+        border-bottom: 1px solid #d1d5db;
+        box-shadow: 0 10px 22px #0f172a22;
+    }
+    .mobile-menu:not([open]) nav { display: none; }
+    .mobile-menu nav a {
+        display: flex;
+        align-items: center;
+        min-height: 46px;
+        padding: 8px 12px;
+        background: #fff;
+        border-radius: 8px;
+        text-decoration: none;
+        color: #1c3d5a;
+        font-size: 12px;
+    }
+    .mobile-menu nav a.active { color: #1d4ed8; background: #dbeafe; }
+
+    .main-layout {
+        flex-direction: column;
+        gap: 16px;
+        padding: 16px max(12px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+        overflow: visible;
+        min-width: 0;
+    }
+    .main-layout > * { min-width: 0; max-width: 100%; }
+    .sidebar { width: 100%; }
+    .sidebar::before { display: none; }
+    .sidebar h1 { text-transform: none; letter-spacing: .2px; line-height: 1.2; margin-bottom: 10px; font-size: clamp(22px, 5.5vw, 28px); }
+    .sidebar p { text-align: left; font-size: 14px; }
+    .sidebar-intro p:last-child { margin-bottom: 0; }
+    .split-sidebar .sidebar { display: contents; }
+    .split-sidebar .sidebar-intro { order: -1; }
+    .split-sidebar .sidebar-help { order: 2; }
+    .sidebar-help .info-block p, .sidebar-help .contact-card p { font-size: 13px; margin-bottom: 0; }
+    .panel-card, .checkout-section, .support-form, .summary-card { padding: 18px 14px; border-radius: 10px; }
+    .panel-title, .form-title { font-size: 20px; line-height: 1.25; letter-spacing: .3px; }
+    .input-group, .filter-group { min-width: 0; }
+    input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea { font-size: 16px !important; max-width: 100%; min-height: 44px; }
+    button, .btn, .action-btn, .btn-action { min-height: 44px; touch-action: manipulation; }
+    .filters, .filters-actions, .product-footer { gap: 8px; }
+    .modal-overlay { padding: 12px; }
+    .modal-content { max-height: calc(100dvh - 32px); overflow: auto; overscroll-behavior: contain; }
+    .modal-header, .modal-body, .modal-footer { padding: 14px; }
+    .modal-footer, .modal-header, .bid-actions { flex-wrap: wrap; }
+    .notice { max-width: calc(100vw - 24px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mobile-menu *, .step-panel.active, .lot-timer, .live-dot { animation: none !important; transition: none !important; }
+}
+
+@media (max-width: 900px) {
+
+header { background: #eef1f5; padding-inline: 14px; }
+header > span { text-align: right; }
+.error-wrapper { padding: 16px 12px max(20px, env(safe-area-inset-bottom)); }
+.error-card { padding: 30px 16px; border-radius: 12px; }
+.error-code { font-size: clamp(58px, 19vw, 88px); }
+.error-title { font-size: 18px; letter-spacing: .3px; }
+.error-text { margin-bottom: 22px; }
+.error-actions { flex-direction: column; }
+.error-actions .btn { display: grid; place-items: center; min-height: 48px; }
+
+}
+</style>
+</head>
+<body>
+<header>
+<div class="logo-hawk">
+<div class="logo-icon"><span></span><span></span></div>
+HAWK
+</div>
+<span style="color:#94a3b8; font-weight:600; font-size:12px;">МОБИЛЬНЫЙ ТЕРМИНАЛ</span>
+</header>
+
+<div class="error-wrapper">
+<div class="error-card warn">
+<div class="error-code">502</div>
+<div class="error-title">Шлюз не отвечает</div>
+<p class="error-text">
+    Сервер-посредник не получил корректный ответ от вышестоящего узла.
+    Соединение с сектором временно нестабильно.
+</p>
+<div class="error-tech">
+<div><span class="tech-label">Код:</span>BAD_GATEWAY</div>
+<div><span class="tech-label">ID:</span><!-- ERROR_ID --></div>
+<div><span class="tech-label">Время:</span><!-- ERROR_TIME --></div>
+<!-- ERROR_DETAIL -->
+</div>
+<div class="error-actions">
+<a href="/" class="btn btn-primary">На главную</a>
+<a href="javascript:history.back()" class="btn btn-outline">Назад</a>
+</div>
+</div>
+</div>
+</body>
+</html>

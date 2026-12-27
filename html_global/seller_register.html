@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация продавца - HAWK</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eef1f5; color: #1c3d5a;
+            min-height: 100vh; display: flex; flex-direction: column;
+        }
+
+        /* ---------- HEADER ---------- */
+        header {
+            background-color: #eef1f5; padding: 15px 40px;
+            display: flex; align-items: center;
+            justify-content: space-between;
+            font-size: 14px; text-transform: uppercase;
+            letter-spacing: 1px; border-bottom: 1px solid #d1d5db;
+            flex-shrink: 0; position: sticky; top: 0; z-index: 20;
+        }
+        .header-left {
+            display: flex; align-items: center;
+            gap: 20px; font-weight: bold;
+        }
+        .logo-hawk {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 22px; font-weight: 900; color: #2563eb;
+            letter-spacing: 2px; text-transform: uppercase;
+            font-family: 'Arial Black', Impact, sans-serif;
+        }
+        .logo-icon { display: flex; gap: 2px; align-items: center; }
+        .logo-icon span {
+            display: block; width: 0; height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-bottom: 10px solid #2563eb;
+        }
+        .logo-icon span:first-child { transform: rotate(-30deg); }
+        .logo-icon span:last-child { transform: rotate(30deg); }
+        .nav-links { display: flex; gap: 30px; margin-left: 20px; }
+        .nav-links a {
+            text-decoration: none; color: #1c3d5a;
+            font-weight: 600; opacity: 0.6; transition: opacity 0.2s;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            opacity: 1; color: #2563eb;
+        }
+        .header-right {
+            display: flex; align-items: center;
+            gap: 20px; font-weight: 600;
+        }
+        .header-right a { text-decoration: none; color: #2563eb; font-weight: 600; }
+
+        /* ---------- LAYOUT ---------- */
+        .main-layout {
+            display: flex; flex: 1;
+            padding: 30px 40px 60px;
+            gap: 40px; max-width: 1280px;
+            margin: 0 auto; width: 100%;
+        }
+
+        /* ---------- SIDEBAR ---------- */
+        .sidebar {
+            width: 300px; flex-shrink: 0;
+            position: relative;
+        }
+        .sidebar::before {
+            content: ''; position: absolute;
+            left: -20px; top: 0;
+            width: 4px; height: 80px; background: #ef4444;
+        }
+        .sidebar h1 {
+            font-size: 22px; margin-bottom: 20px;
+            text-transform: uppercase; color: #0f172a;
+            letter-spacing: 1px; font-weight: 900;
+        }
+        .sidebar p {
+            font-size: 13px; line-height: 1.6;
+            margin-bottom: 14px; color: #475569;
+            text-align: justify;
+        }
+        .sidebar .note {
+            margin-top: 25px;
+            background: #fef3c7;
+            border-left: 3px solid #f59e0b;
+            padding: 12px 14px;
+            font-size: 12px; line-height: 1.5;
+            color: #78350f; border-radius: 4px;
+        }
+        .sidebar .note strong {
+            display: block; margin-bottom: 4px;
+            text-transform: uppercase; letter-spacing: 0.5px;
+            font-size: 11px;
+        }
+
+        /* Stepper в сайдбаре */
+        .stepper { margin-top: 30px; }
+        .step-item {
+            display: flex; align-items: flex-start;
+            gap: 12px; margin-bottom: 20px;
+            position: relative; padding-left: 0;
+        }
+        .step-num {
+            width: 30px; height: 30px;
+            border-radius: 50%; flex-shrink: 0;
+            display: flex; align-items: center;
+            justify-content: center;
+            font-size: 13px; font-weight: 800;
+            background: #e2e8f0; color: #64748b;
+            border: 2px solid #cbd5e1;
+            transition: all 0.3s;
+        }
+        .step-item.active .step-num {
+            background: #2563eb; color: white;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+        }
+        .step-item.done .step-num {
+            background: #10b981; color: white;
+            border-color: #10b981;
+        }
+        .step-text {
+            font-size: 13px; font-weight: 600;
+            color: #64748b; padding-top: 5px;
+            transition: color 0.3s;
+        }
+        .step-item.active .step-text { color: #0f172a; font-weight: 800; }
+        .step-item.done .step-text { color: #10b981; }
+        .step-desc {
+            display: block; font-size: 11px;
+            color: #94a3b8; font-weight: 400;
+            margin-top: 2px; text-transform: none;
+        }
+
+        /* ---------- MAIN CONTENT ---------- */
+        .wizard {
+            flex: 1; min-width: 0;
+        }
+
+        /* Индикатор шагов */
+        .wizard-progress {
+            display: flex; align-items: center;
+            gap: 0; margin-bottom: 30px;
+            background: #ffffff; padding: 16px 24px;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            border-top: 3px solid #ef4444;
+        }
+        .progress-step {
+            flex: 1; display: flex;
+            align-items: center; gap: 10px;
+            font-size: 12px; font-weight: 700;
+            color: #94a3b8; text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: color 0.3s;
+        }
+        .progress-step.active { color: #2563eb; }
+        .progress-step.done { color: #10b981; }
+        .progress-bullet {
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            background: #e2e8f0; color: #64748b;
+            display: flex; align-items: center;
+            justify-content: center;
+            font-size: 11px; font-weight: 800;
+            flex-shrink: 0;
+            transition: all 0.3s;
+        }
+        .progress-step.active .progress-bullet {
+            background: #2563eb; color: white;
+        }
+        .progress-step.done .progress-bullet {
+            background: #10b981; color: white;
+        }
+        .progress-line {
+            flex: 1; height: 2px;
+            background: #e2e8f0; margin: 0 8px;
+            max-width: 60px;
+        }
+        .progress-line.done { background: #10b981; }
+
+        /* Карточки шагов */
+        .step-panel { display: none; }
+        .step-panel.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .panel-card {
+            background: #ffffff; border-radius: 6px;
+            padding: 30px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+            position: relative; overflow: hidden;
+        }
+        .panel-card::before {
+            content: ''; display: block; height: 4px;
+            background: #ef4444; position: absolute;
+            top: 0; left: 0; right: 0;
+        }
+        .panel-title {
+            font-size: 20px; font-weight: 900;
+            text-transform: uppercase; color: #0f172a;
+            letter-spacing: 1px; margin-bottom: 6px;
+        }
+        .panel-sub {
+            font-size: 12px; color: #64748b;
+            text-transform: uppercase; letter-spacing: 1px;
+            margin-bottom: 25px;
+        }
+
+        /* ---------- ШАГ 1: ТИП СУБЪЕКТА ---------- */
+        .entity-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+        .entity-card {
+            background: #f8fafc; border: 2px solid #e2e8f0;
+            border-radius: 8px; padding: 24px 18px;
+            cursor: pointer; transition: all 0.2s;
+            text-align: center;
+            position: relative; overflow: hidden;
+        }
+        .entity-card:hover {
+            border-color: #94a3b8;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+        }
+        .entity-card.selected {
+            border-color: #2563eb;
+            background: #eff6ff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+        .entity-card.selected::after {
+            content: '✓'; position: absolute;
+            top: 10px; right: 12px;
+            width: 22px; height: 22px;
+            background: #2563eb; color: white;
+            border-radius: 50%;
+            display: flex; align-items: center;
+            justify-content: center;
+            font-size: 13px; font-weight: 800;
+        }
+        .entity-icon {
+            width: 56px; height: 56px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            background: #dbeafe; color: #2563eb;
+            display: flex; align-items: center;
+            justify-content: center;
+            font-size: 26px; font-weight: 800;
+        }
+        .entity-card.selected .entity-icon {
+            background: #2563eb; color: white;
+        }
+        .entity-name {
+            font-size: 15px; font-weight: 800;
+            text-transform: uppercase; color: #0f172a;
+            margin-bottom: 6px; letter-spacing: 0.5px;
+        }
+        .entity-desc {
+            font-size: 11px; color: #64748b;
+            line-height: 1.4;
+        }
+
+        /* ---------- ФОРМА ---------- */
+        .form-section {
+            margin-bottom: 30px;
+        }
+        .form-section-title {
+            font-size: 13px; font-weight: 800;
+            text-transform: uppercase; color: #1c3d5a;
+            letter-spacing: 1px; margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .form-section-title::before {
+            content: ''; width: 3px; height: 14px;
+            background: #ef4444; border-radius: 1px;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .input-group {
+            display: flex; flex-direction: column;
+            gap: 5px; margin-bottom: 16px;
+        }
+        .input-group label {
+            font-size: 10px; color: #64748b;
+            text-transform: uppercase; font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .input-group label .req { color: #ef4444; }
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            padding: 12px; border: 1px solid #cbd5e1;
+            border-radius: 4px; font-size: 14px;
+            color: #1e293b; background: #f8fafc;
+            outline: none; font-family: inherit;
+            transition: border-color 0.2s, background 0.2s;
+            width: 100%;
+        }
+        .input-group input:focus,
+        .input-group select:focus,
+        .input-group textarea:focus {
+            border-color: #2563eb; background: #ffffff;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+        }
+        .input-group textarea {
+            resize: vertical; min-height: 90px;
+        }
+
+        /* ---------- ЗАГРУЗКА ДОКУМЕНТОВ ---------- */
+        .doc-list {
+            display: flex; flex-direction: column;
+            gap: 16px;
+        }
+        .doc-item {
+            background: #f8fafc; border: 1px dashed #cbd5e1;
+            border-radius: 6px; padding: 16px;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .doc-item.has-file {
+            background: #f0fdf4;
+            border: 1px solid #86efac;
+        }
+        .doc-item.has-error {
+            background: #fef2f2;
+            border-color: #fca5a5;
+        }
+        .doc-head {
+            display: flex; align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px; margin-bottom: 10px;
+        }
+        .doc-name {
+            font-size: 13px; font-weight: 800;
+            color: #0f172a; margin-bottom: 2px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .doc-hint {
+            font-size: 11px; color: #64748b;
+            line-height: 1.4;
+        }
+        .doc-badge {
+            font-size: 9px; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 0.5px;
+            padding: 3px 8px; border-radius: 3px;
+            flex-shrink: 0;
+        }
+        .doc-badge.req {
+            background: #fee2e2; color: #b91c1c;
+        }
+        .doc-badge.opt {
+            background: #e0e7ff; color: #3730a3;
+        }
+        .doc-badge.ok {
+            background: #d1fae5; color: #047857;
+        }
+
+        /* Dropzone */
+        .dropzone {
+            border: 2px dashed #cbd5e1;
+            border-radius: 6px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #ffffff;
+            position: relative;
+        }
+        .dropzone:hover {
+            border-color: #2563eb;
+            background: #eff6ff;
+        }
+        .dropzone.dragover {
+            border-color: #2563eb;
+            background: #eff6ff;
+            transform: scale(1.01);
+        }
+        .dropzone input[type="file"] {
+            position: absolute; inset: 0;
+            opacity: 0; cursor: pointer;
+        }
+        .dropzone-icon {
+            font-size: 24px; color: #94a3b8;
+            margin-bottom: 6px;
+        }
+        .dropzone-text {
+            font-size: 12px; color: #64748b;
+        }
+        .dropzone-text strong {
+            color: #2563eb; font-weight: 700;
+        }
+        .dropzone-formats {
+            font-size: 10px; color: #94a3b8;
+            margin-top: 6px; text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Файлы в dropzone */
+        .files-preview {
+            display: flex; flex-direction: column;
+            gap: 8px; margin-top: 10px;
+        }
+        .file-chip {
+            display: flex; align-items: center;
+            gap: 10px; padding: 8px 10px;
+            background: #ffffff; border-radius: 4px;
+            border: 1px solid #e2e8f0;
+            font-size: 12px;
+        }
+        .file-thumb {
+            width: 36px; height: 36px;
+            border-radius: 3px;
+            background: #f1f5f9;
+            background-size: cover;
+            background-position: center;
+            flex-shrink: 0;
+            display: flex; align-items: center;
+            justify-content: center;
+            font-size: 14px; font-weight: 800;
+            color: #64748b;
+        }
+        .file-thumb.pdf {
+            background: #fee2e2; color: #b91c1c;
+        }
+        .file-info {
+            flex: 1; min-width: 0;
+        }
+        .file-name {
+            font-weight: 700; color: #0f172a;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .file-size {
+            font-size: 10px; color: #94a3b8;
+        }
+        .file-remove {
+            background: none; border: none;
+            color: #94a3b8; cursor: pointer;
+            font-size: 18px; line-height: 1;
+            padding: 4px 8px;
+            transition: color 0.2s;
+        }
+        .file-remove:hover { color: #ef4444; }
+
+        .file-error {
+            font-size: 11px; color: #b91c1c;
+            margin-top: 6px; font-weight: 600;
+        }
+
+        /* ---------- КНОПКИ ---------- */
+        .actions {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+            gap: 12px;
+        }
+        .btn {
+            padding: 13px 26px;
+            font-size: 12px; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 1px;
+            border-radius: 4px; cursor: pointer;
+            border: none; transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex; align-items: center;
+            gap: 8px;
+        }
+        .btn-primary {
+            background: #2563eb; color: white;
+        }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-primary:disabled {
+            background: #94a3b8; cursor: not-allowed;
+        }
+        .btn-outline {
+            background: transparent; color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+        .btn-outline:hover {
+            background: #f1f5f9; border-color: #94a3b8;
+        }
+        .btn-ghost {
+            background: none; color: #64748b;
+            padding: 13px 0;
+        }
+        .btn-ghost:hover { color: #2563eb; }
+
+        /* ---------- ШАГ 3: ПРОВЕРКА ---------- */
+        .review-section {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 18px 20px;
+            margin-bottom: 16px;
+        }
+        .review-title {
+            font-size: 12px; font-weight: 800;
+            text-transform: uppercase;
+            color: #1c3d5a;
+            letter-spacing: 0.8px;
+            margin-bottom: 12px;
+            display: flex; align-items: center;
+            justify-content: space-between;
+        }
+        .review-title .edit-link {
+            font-size: 11px; color: #2563eb;
+            cursor: pointer; font-weight: 700;
+            text-transform: none; letter-spacing: 0;
+        }
+        .review-title .edit-link:hover { text-decoration: underline; }
+        .review-row {
+            display: flex; justify-content: space-between;
+            font-size: 13px; padding: 5px 0;
+            border-bottom: 1px dashed #e2e8f0;
+        }
+        .review-row:last-child { border-bottom: none; }
+        .review-row .label { color: #64748b; }
+        .review-row .value {
+            color: #0f172a; font-weight: 600;
+            text-align: right; max-width: 60%;
+            word-break: break-word;
+        }
+
+        .review-files {
+            display: flex; flex-direction: column;
+            gap: 8px;
+        }
+        .review-file {
+            display: flex; align-items: center;
+            gap: 10px; padding: 8px 10px;
+            background: #ffffff; border-radius: 4px;
+            border: 1px solid #e2e8f0;
+            font-size: 12px;
+        }
+        .review-file .file-check {
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            background: #10b981; color: white;
+            display: flex; align-items: center;
+            justify-content: center;
+            font-size: 12px; font-weight: 800;
+            flex-shrink: 0;
+        }
+        .review-file.missing .file-check {
+            background: #ef4444;
+        }
+        .review-file.missing .file-label {
+            color: #b91c1c;
+        }
+
+        .checklist {
+            display: flex; flex-direction: column;
+            gap: 10px; margin-top: 15px;
+        }
+        .check-item {
+            display: flex; align-items: flex-start;
+            gap: 10px; font-size: 12px;
+            line-height: 1.5; color: #475569;
+            padding: 10px 12px;
+            background: #f8fafc;
+            border-radius: 4px;
+            border-left: 3px solid #2563eb;
+        }
+        .check-item::before {
+            content: '!'; color: #2563eb;
+            font-weight: 800; flex-shrink: 0;
+        }
+        .check-item.warn {
+            background: #fef3c7;
+            border-left-color: #f59e0b;
+        }
+        .check-item.warn::before { color: #f59e0b; }
+
+        .consent {
+            display: flex; align-items: flex-start;
+            gap: 10px; margin-top: 20px;
+            font-size: 12px; line-height: 1.5;
+            color: #475569;
+            background: #f1f5f9;
+            padding: 14px; border-radius: 4px;
+            border: 1px solid #e2e8f0;
+        }
+        .consent input[type="checkbox"] {
+            margin-top: 2px; width: 16px; height: 16px;
+            accent-color: #2563eb; flex-shrink: 0;
+            cursor: pointer;
+        }
+        .consent label { cursor: pointer; }
+
+        /* ---------- АДАПТИВ ---------- */
+        @media (max-width: 900px) {
+            .main-layout {
+                flex-direction: column;
+                padding: 20px;
+                gap: 20px;
+            }
+            .sidebar { width: 100%; }
+            .sidebar::before { display: none; }
+            .stepper {
+                display: flex; gap: 12px;
+                margin-top: 20px; overflow-x: auto;
+                padding-bottom: 8px;
+            }
+            .step-item {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                margin-bottom: 0;
+                min-width: 90px;
+            }
+            .step-text { font-size: 11px; }
+            .wizard-progress { padding: 12px 16px; }
+            .progress-step span:not(.progress-bullet) { display: none; }
+            .panel-card { padding: 20px; }
+            .input-row { grid-template-columns: 1fr; }
+            .entity-grid { grid-template-columns: 1fr; }
+            .actions {
+                flex-direction: column-reverse;
+                align-items: stretch;
+            }
+            .btn { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <div class="logo-hawk">
+                <div class="logo-icon"><span></span><span></span></div>
+                HAWK
+            </div>
+            <div class="nav-links">
+                <a href="/about_us">О НАС</a>
+                <a href="/forum">ФОРУМ</a>
+                <a href="/marketplace">МАГАЗИН</a>
+                <a href="/auction">АУКЦИОН</a>
+                <a href="/topup">ПОПОЛНЕНИЕ</a>
+                <a href="/support">ПОДДЕРЖКА</a>
+            </div>
+        </div>
+        <div class="header-right">
+            <a href="/profile">ПРОФИЛЬ</a>
+        </div>
+    </header>
+
+    <div class="main-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <h1>Регистрация продавца</h1>
+            <p>Корпорация HAWK открывает доступ к глобальному рынку для проверенных партнёров. Пройдите верификацию, чтобы начать продавать.</p>
+            <p>Все документы проходят ручную проверку отделом комплаенса. Среднее время рассмотрения — до 3 рабочих дней.</p>
+
+            <div class="note">
+                <strong>⚠ Важно</strong>
+                Мы принимаем только файлы форматов JPG, PNG и PDF размером до 20 МБ (все файлы заявки вместе — до 50 МБ). Документы видит только модератор.
+            </div>
+
+            <!-- Stepper -->
+            <div class="stepper" id="stepper">
+                <div class="step-item active" data-step="1">
+                    <div class="step-num">1</div>
+                    <div class="step-text">
+                        Тип субъекта
+                        <span class="step-desc">Самозанятый / ИП / ООО</span>
+                    </div>
+                </div>
+                <div class="step-item" data-step="2">
+                    <div class="step-num">2</div>
+                    <div class="step-text">
+                        Данные и документы
+                        <span class="step-desc">Паспорт, ЕГРИП/ЕГРЮЛ, банк</span>
+                    </div>
+                </div>
+                <div class="step-item" data-step="3">
+                    <div class="step-num">3</div>
+                    <div class="step-text">
+                        Проверка и отправка
+                        <span class="step-desc">Финальное подтверждение</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- WIZARD -->
+        <main class="wizard">
+
+            <!-- Прогресс-бар -->
+            <div class="wizard-progress">
+                <div class="progress-step active" data-step="1">
+                    <span class="progress-bullet">1</span>
+                    <span>Тип</span>
+                </div>
+                <div class="progress-line" data-line="1"></div>
+                <div class="progress-step" data-step="2">
+                    <span class="progress-bullet">2</span>
+                    <span>Документы</span>
+                </div>
+                <div class="progress-line" data-line="2"></div>
+                <div class="progress-step" data-step="3">
+                    <span class="progress-bullet">3</span>
+                    <span>Проверка</span>
+                </div>
+            </div>
+
+            <!-- ============ ШАГ 1 ============ -->
+            <div class="step-panel active" data-panel="1">
+                <div class="panel-card">
+                    <div class="panel-title">Шаг 1 · Тип субъекта</div>
+                    <div class="panel-sub">Выберите организационно-правовую форму</div>
+
+                    <div class="entity-grid" id="entity-grid">
+                        <div class="entity-card" data-entity="self">
+                            <div class="entity-icon">С</div>
+                            <div class="entity-name">Самозанятый</div>
+                            <div class="entity-desc">НПД · физическое лицо<br>Паспорт + справка «Мой налог»</div>
+                        </div>
+                        <div class="entity-card" data-entity="ip">
+                            <div class="entity-icon">ИП</div>
+                            <div class="entity-name">ИП</div>
+                            <div class="entity-desc">Индивидуальный предприниматель<br>Паспорт + ЕГРИП + банк</div>
+                        </div>
+                        <div class="entity-card" data-entity="ooo">
+                            <div class="entity-icon">ООО</div>
+                            <div class="entity-name">ООО</div>
+                            <div class="entity-desc">Юридическое лицо<br>Устав + ЕГРЮЛ + директор</div>
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <span></span>
+                        <button class="btn btn-primary" id="btn-next-1" disabled>
+                            Далее →
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ ШАГ 2 ============ -->
+            <div class="step-panel" data-panel="2">
+                <div class="panel-card">
+                    <div class="panel-title">Шаг 2 · Данные и документы</div>
+                    <div class="panel-sub" id="panel-sub-2">Заполните информацию и загрузите документы</div>
+
+                    <form id="form-docs" onsubmit="return false;">
+
+                        <!-- Контактные данные -->
+                        <div class="form-section">
+                            <div class="form-section-title">Контактные данные</div>
+                            <div class="input-row">
+                                <div class="input-group">
+                                    <label>ФИО <span class="req">*</span></label>
+                                    <input type="text" id="fio" placeholder="Иванов Иван Иванович" required>
+                                </div>
+                                <div class="input-group">
+                                    <label>ИНН <span class="req">*</span></label>
+                                    <input type="text" id="inn" placeholder="123456789012" maxlength="12" required>
+                                </div>
+                            </div>
+                            <div class="input-row">
+                                <div class="input-group">
+                                    <label>Телефон <span class="req">*</span></label>
+                                    <input type="tel" id="phone" placeholder="+7 (999) 123-45-67" required>
+                                </div>
+                                <div class="input-group">
+                                    <label>Email <span class="req">*</span></label>
+                                    <input type="email" id="email" placeholder="seller@hawk.corp" required>
+                                </div>
+                            </div>
+                            <div class="input-row" id="company-fields" style="display:none;">
+                                <div class="input-group">
+                                    <label for="company">Наименование организации <span class="req">*</span></label>
+                                    <input type="text" id="company" autocomplete="organization" maxlength="200" placeholder="ООО «Пример»">
+                                </div>
+                                <div class="input-group">
+                                    <label for="kpp">КПП <span class="req">*</span></label>
+                                    <input type="text" id="kpp" inputmode="numeric" maxlength="9" placeholder="9 символов">
+                                </div>
+                            </div>
+                            <div class="input-row" id="ogrn-fields" style="display:none;">
+                                <div class="input-group">
+                                    <label for="ogrn"><span id="ogrn-label">ОГРН</span> <span class="req">*</span></label>
+                                    <input type="text" id="ogrn" inputmode="numeric" placeholder="13 цифр" maxlength="15">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Документы — рендерится через JS -->
+                        <div class="form-section">
+                            <div class="form-section-title">Документы</div>
+                            <div class="doc-list" id="doc-list"></div>
+                        </div>
+
+                    </form>
+
+                    <div class="actions">
+                        <button class="btn btn-outline" id="btn-back-2">← Назад</button>
+                        <button class="btn btn-primary" id="btn-next-2">Далее →</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ ШАГ 3 ============ -->
+            <div class="step-panel" data-panel="3">
+                <div class="panel-card">
+                    <div class="panel-title">Шаг 3 · Проверка</div>
+                    <div class="panel-sub">Проверьте данные перед отправкой</div>
+
+                    <div id="review-content"></div>
+
+                    <div class="checklist" id="checklist"></div>
+
+                    <div class="consent">
+                        <input type="checkbox" id="consent" required>
+                        <label for="consent">
+                            Я подтверждаю достоверность предоставленных сведений и даю согласие
+                            на обработку персональных данных в соответствии с политикой
+                            корпорации HAWK. Я понимаю, что предоставление ложных сведений
+                            влечёт блокировку аккаунта.
+                        </label>
+                    </div>
+
+                    <div class="actions">
+                        <button class="btn btn-outline" id="btn-back-3">← Назад</button>
+                        <button class="btn btn-primary" id="btn-submit" disabled>
+                            Отправить на проверку
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+<!-- SELLER_PREFILL -->
+<script>
+/* ============================================================
+   КОНФИГУРАЦИЯ: ДОКУМЕНТЫ ПО ТИПУ СУБЪЕКТА
+   ============================================================ */
+const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20 MB
+const MAX_TOTAL_SIZE = 50 * 1024 * 1024; // все файлы заявки — до 50 MB (лимит сервера)
+const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/jpg', 'application/pdf'];
+const ALLOWED_EXT = ['.jpg', '.jpeg', '.png', '.pdf'];
+
+const DOC_CONFIG = {
+    self: {
+        label: 'Самозанятый (НПД)',
+        documents: [
+            {
+                id: 'passport',
+                name: 'Паспорт',
+                hint: 'Главная страница + страница с пропиской',
+                required: true,
+                multiple: true,
+                maxFiles: 2,
+            },
+            {
+                id: 'npd_status',
+                name: 'Справка о статусе НПД',
+                hint: 'Скриншот из приложения «Мой налог» с ИНН и отметкой «Действующий»',
+                required: true,
+                multiple: true,
+                maxFiles: 2,
+            },
+            {
+                id: 'bank',
+                name: 'Банковские реквизиты',
+                hint: 'Скриншот из мобильного банка или PDF-справка с ФИО и номером счёта',
+                required: true,
+                multiple: false,
+                maxFiles: 1,
+            },
+            {
+                id: 'origin',
+                name: 'Подтверждение происхождения товара',
+                hint: 'Чеки на закупку, договоры с производителями (опционально)',
+                required: false,
+                multiple: true,
+                maxFiles: 3,
+            },
+        ],
+    },
+    ip: {
+        label: 'Индивидуальный предприниматель (ИП)',
+        documents: [
+            {
+                id: 'passport',
+                name: 'Паспорт',
+                hint: 'Главная страница + страница с пропиской',
+                required: true,
+                multiple: true,
+                maxFiles: 2,
+            },
+            {
+                id: 'egrip',
+                name: 'Лист записи ЕГРИП',
+                hint: 'PDF-выгрузка с сайта ФНС не старше 30 дней. Статус должен быть «Действующий»',
+                required: true,
+                multiple: false,
+                maxFiles: 1,
+            },
+            {
+                id: 'bank',
+                name: 'Банковские реквизиты',
+                hint: 'PDF-справка из банка или скриншот с реквизитами расчётного счёта',
+                required: true,
+                multiple: false,
+                maxFiles: 1,
+            },
+            {
+                id: 'signature',
+                name: 'Образец подписи',
+                hint: 'Фото/скан рукописной подписи для сопоставления с договором (опционально)',
+                required: false,
+                multiple: false,
+                maxFiles: 1,
+            },
+        ],
+    },
+    ooo: {
+        label: 'Общество с ограниченной ответственностью (ООО)',
+        documents: [
+            {
+                id: 'charter',
+                name: 'Устав',
+                hint: 'PDF или фото всех страниц. Желательно с печатью или подписью',
+                required: true,
+                multiple: true,
+                maxFiles: 10,
+            },
+            {
+                id: 'egrul',
+                name: 'Лист записи ЕГРЮЛ',
+                hint: 'PDF-выгрузка с сайта ФНС. Проверьте, что директор и виды деятельности актуальны',
+                required: true,
+                multiple: false,
+                maxFiles: 1,
+            },
+            {
+                id: 'director_order',
+                name: 'Решение/приказ о назначении директора',
+                hint: 'Скан или фото документа, подтверждающего полномочия',
+                required: true,
+                multiple: false,
+                maxFiles: 1,
+            },
+            {
+                id: 'director_passport',
+                name: 'Паспорт директора',
+                hint: 'Главная страница + страница с пропиской',
+                required: true,
+                multiple: true,
+                maxFiles: 2,
+            },
+            {
+                id: 'bank',
+                name: 'Банковские реквизиты',
+                hint: 'PDF или скриншот с реквизитами расчётного счёта',
+                required: true,
+                multiple: false,
+                maxFiles: 1,
+            },
+            {
+                id: 'power_of_attorney',
+                name: 'Доверенность',
+                hint: 'Если подписывает не директор. Обязательно с подписью директора и печатью',
+                required: false,
+                multiple: false,
+                maxFiles: 1,
+            },
+        ],
+    },
+};
+
+/* ============================================================
+   СОСТОЯНИЕ
+   ============================================================ */
+const state = {
+    step: 1,
+    entity: null,     // 'self' | 'ip' | 'ooo'
+    files: {},        // { docId: [File, ...] }
+    formData: {},     // { fio, inn, phone, email, company, ogrn }
+};
+
+/* ============================================================
+   СВЯЗЬ С СЕРВЕРОМ
+   ============================================================ */
+// На сервере ИП называется 'ep', в мастере — 'ip'.
+const ENTITY_TO_SERVER = { self: 'self', ip: 'ep', ooo: 'ooo' };
+const SERVER_TO_ENTITY = { self: 'self', ep: 'ip', ooo: 'ooo' };
+
+function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[ch]);
+}
+
+// Поля реквизитов зависят от типа: ООО — название + КПП + ОГРН, ИП — ОГРНИП.
+function applyEntityFields() {
+    const e = state.entity;
+    document.getElementById('company-fields').style.display = e === 'ooo' ? 'grid' : 'none';
+    document.getElementById('ogrn-fields').style.display = (e === 'ooo' || e === 'ip') ? 'grid' : 'none';
+    document.getElementById('ogrn-label').textContent = e === 'ip' ? 'ОГРНИП' : 'ОГРН';
+    const ogrn = document.getElementById('ogrn');
+    ogrn.maxLength = e === 'ip' ? 15 : 13;
+    ogrn.placeholder = e === 'ip' ? '15 цифр, начинается с 3' : '13 цифр';
+    const inn = document.getElementById('inn');
+    inn.maxLength = e === 'ooo' ? 10 : 12;
+    inn.placeholder = e === 'ooo' ? '10 цифр' : '12 цифр';
+}
+
+/* ============================================================
+   УТИЛИТЫ
+   ============================================================ */
+function formatSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+}
+
+function fileIcon(file) {
+    if (file.type === 'application/pdf') return 'PDF';
+    return 'IMG';
+}
+
+function isValidFile(file) {
+    const ext = '.' + file.name.split('.').pop().toLowerCase();
+    const okType = ALLOWED_TYPES.includes(file.type) || ALLOWED_EXT.includes(ext);
+    if (!okType) return { ok: false, error: 'Неподдерживаемый формат (только JPG, PNG, PDF)' };
+    if (file.size > MAX_FILE_SIZE) {
+        return { ok: false, error: 'Файл больше 20 МБ (' + formatSize(file.size) + ')' };
+    }
+    return { ok: true };
+}
+
+/* ============================================================
+   НАВИГАЦИЯ ПО ШАГАМ
+   ============================================================ */
+function goToStep(n) {
+    state.step = n;
+
+    // Панели
+    document.querySelectorAll('.step-panel').forEach(p => {
+        p.classList.toggle('active', parseInt(p.dataset.panel) === n);
+    });
+
+    // Прогресс
+    document.querySelectorAll('.progress-step').forEach(s => {
+        const step = parseInt(s.dataset.step);
+        s.classList.toggle('active', step === n);
+        s.classList.toggle('done', step < n);
+    });
+    document.querySelectorAll('.progress-line').forEach(l => {
+        const line = parseInt(l.dataset.line);
+        l.classList.toggle('done', line < n);
+    });
+
+    // Stepper в сайдбаре
+    document.querySelectorAll('#stepper .step-item').forEach(s => {
+        const step = parseInt(s.dataset.step);
+        s.classList.toggle('active', step === n);
+        s.classList.toggle('done', step < n);
+    });
+
+    // Скролл вверх
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    if (n === 3) buildReview();
+}
+
+/* ============================================================
+   ШАГ 1: ВЫБОР ТИПА
+   ============================================================ */
+document.getElementById('entity-grid').addEventListener('click', (e) => {
+    const card = e.target.closest('.entity-card');
+    if (!card) return;
+
+    document.querySelectorAll('.entity-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+
+    state.entity = card.dataset.entity;
+    document.getElementById('btn-next-1').disabled = false;
+});
+
+document.getElementById('btn-next-1').addEventListener('click', () => {
+    if (!state.entity) return;
+    renderDocuments();
+    document.getElementById('panel-sub-2').textContent = DOC_CONFIG[state.entity].label;
+    goToStep(2);
+});
+
+/* ============================================================
+   ШАГ 2: РЕНДЕР ДОКУМЕНТОВ
+   ============================================================ */
+function renderDocuments() {
+    const container = document.getElementById('doc-list');
+    const docs = DOC_CONFIG[state.entity].documents;
+
+    // Показать поля компании для ООО
+    applyEntityFields();
+
+    container.innerHTML = docs.map(doc => {
+        const files = state.files[doc.id] || [];
+        const hasFile = files.length > 0;
+        const reqBadge = doc.required
+            ? '<span class="doc-badge req">Обязательно</span>'
+            : '<span class="doc-badge opt">Опционально</span>';
+        const okBadge = hasFile && doc.required
+            ? '<span class="doc-badge ok">✓ Загружено</span>'
+            : '';
+
+        return `
+            <div class="doc-item ${hasFile ? 'has-file' : ''}" data-doc-id="${doc.id}">
+                <div class="doc-head">
+                    <div>
+                        <div class="doc-name">${doc.name}</div>
+                        <div class="doc-hint">${doc.hint}</div>
+                    </div>
+                    <div style="display:flex; gap:6px; flex-shrink:0;">
+                        ${okBadge}
+                        ${reqBadge}
+                    </div>
+                </div>
+
+                <div class="dropzone" data-doc-id="${doc.id}">
+                    <input type="file"
+                           accept=".jpg,.jpeg,.png,.pdf"
+                           ${doc.multiple ? 'multiple' : ''}
+                           data-doc-id="${doc.id}">
+                    <div class="dropzone-icon">↑</div>
+                    <div class="dropzone-text">
+                        <strong>Выберите файл</strong> или перетащите сюда
+                    </div>
+                    <div class="dropzone-formats">
+                        JPG · PNG · PDF · до 20 МБ
+                        ${doc.multiple ? ' · до ' + doc.maxFiles + ' файлов' : ''}
+                    </div>
+                </div>
+
+                <div class="files-preview" data-preview-id="${doc.id}">
+                    ${files.map((f, i) => renderFileChip(doc.id, f, i)).join('')}
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    // Навешиваем обработчики
+    container.querySelectorAll('.dropzone').forEach(dz => {
+        const input = dz.querySelector('input[type="file"]');
+        const docId = dz.dataset.docId;
+
+        // Клик по зоне
+        dz.addEventListener('click', (e) => {
+            if (e.target.tagName !== 'INPUT') input.click();
+        });
+
+        // Drag & drop
+        dz.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dz.classList.add('dragover');
+        });
+        dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+        dz.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dz.classList.remove('dragover');
+            handleFiles(docId, Array.from(e.dataTransfer.files));
+        });
+
+        // Выбор файла
+        input.addEventListener('change', () => {
+            handleFiles(docId, Array.from(input.files));
+            input.value = '';
+        });
+    });
+}
+
+function renderFileChip(docId, file, index) {
+    const isPdf = file.type === 'application/pdf';
+    let thumbStyle = '';
+    let thumbContent = isPdf ? 'PDF' : 'IMG';
+    let thumbClass = isPdf ? 'pdf' : '';
+
+    if (!isPdf) {
+        // Создаём миниатюру через ObjectURL
+        const url = URL.createObjectURL(file);
+        thumbStyle = `background-image: url('${url}');`;
+        thumbContent = '';
+    }
+
+    return `
+        <div class="file-chip">
+            <div class="file-thumb ${thumbClass}" style="${thumbStyle}">${thumbContent}</div>
+            <div class="file-info">
+                <div class="file-name" title="${file.name}">${file.name}</div>
+                <div class="file-size">${formatSize(file.size)}</div>
+            </div>
+            <button type="button" class="file-remove"
+                    data-doc-id="${docId}"
+                    data-file-index="${index}"
+                    title="Удалить">×</button>
+        </div>
+    `;
+}
+
+function handleFiles(docId, files) {
+    const doc = DOC_CONFIG[state.entity].documents.find(d => d.id === docId);
+    if (!doc) return;
+
+    const current = state.files[docId] || [];
+    const errors = [];
+    const accepted = [];
+
+    for (const file of files) {
+        const check = isValidFile(file);
+        if (!check.ok) {
+            errors.push(`${file.name}: ${check.error}`);
+            continue;
+        }
+        accepted.push(file);
+    }
+
+    let next = [...current, ...accepted];
+
+    // Ограничение по количеству
+    if (next.length > doc.maxFiles) {
+        errors.push(`Максимум ${doc.maxFiles} файл(ов) для этого документа`);
+        next = next.slice(0, doc.maxFiles);
+    }
+
+    state.files[docId] = next;
+
+    // Обновляем UI
+    refreshDocItem(docId);
+
+    if (errors.length) {
+        alert('Ошибки загрузки:\n\n' + errors.join('\n'));
+    }
+}
+
+function refreshDocItem(docId) {
+    const item = document.querySelector(`.doc-item[data-doc-id="${docId}"]`);
+    if (!item) return;
+
+    const files = state.files[docId] || [];
+    const preview = item.querySelector(`[data-preview-id="${docId}"]`);
+    const doc = DOC_CONFIG[state.entity].documents.find(d => d.id === docId);
+
+    // Обновить превью
+    preview.innerHTML = files.map((f, i) => renderFileChip(docId, f, i)).join('');
+
+    // Обновить бейджи
+    const hasFile = files.length > 0;
+    item.classList.toggle('has-file', hasFile);
+
+    const headBadges = item.querySelector('.doc-head > div:last-child');
+    const reqBadge = doc.required
+        ? '<span class="doc-badge req">Обязательно</span>'
+        : '<span class="doc-badge opt">Опционально</span>';
+    const okBadge = hasFile && doc.required
+        ? '<span class="doc-badge ok">✓ Загружено</span>'
+        : '';
+    headBadges.innerHTML = okBadge + reqBadge;
+
+    // Обновляем обработчики удаления
+    preview.querySelectorAll('.file-remove').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const idx = parseInt(btn.dataset.fileIndex);
+            state.files[docId].splice(idx, 1);
+            if (state.files[docId].length === 0) delete state.files[docId];
+            refreshDocItem(docId);
+        });
+    });
+}
+
+/* ============================================================
+   ШАГ 2: ВАЛИДАЦИЯ
+   ============================================================ */
+function validateStep2() {
+    const fio = document.getElementById('fio').value.trim();
+    const inn = document.getElementById('inn').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const email = document.getElementById('email').value.trim();
+
+    if (!fio || !inn || !phone || !email) {
+        alert('Заполните все обязательные контактные поля');
+        return false;
+    }
+    const innLen = state.entity === 'ooo' ? 10 : 12;
+    if (!new RegExp('^\\d{' + innLen + '}$').test(inn)) {
+        alert('ИНН должен содержать ' + innLen + ' цифр');
+        return false;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        alert('Некорректный email');
+        return false;
+    }
+
+    const company = document.getElementById('company').value.trim();
+
+    const kpp = document.getElementById('kpp').value.trim();
+
+    const ogrn = document.getElementById('ogrn').value.trim();
+
+    if (state.entity === 'ooo' && (!company || !kpp)) {
+
+        alert('Укажите наименование организации и КПП');
+
+        return false;
+
+    }
+
+    if (state.entity !== 'self' && !ogrn) {
+
+        alert('Укажите ' + (state.entity === 'ip' ? 'ОГРНИП' : 'ОГРН'));
+
+        return false;
+
+    }
+
+
+    // Проверка обязательных документов
+    const docs = DOC_CONFIG[state.entity].documents;
+    const missing = [];
+    for (const doc of docs) {
+        if (doc.required && (!state.files[doc.id] || state.files[doc.id].length === 0)) {
+            missing.push(doc.name);
+        }
+    }
+    if (missing.length) {
+        alert('Загрузите обязательные документы:\n\n• ' + missing.join('\n• '));
+        return false;
+    }
+    const totalSize = docs.reduce((sum, doc) =>
+        sum + (state.files[doc.id] || []).reduce((s, f) => s + f.size, 0), 0);
+    if (totalSize > MAX_TOTAL_SIZE) {
+        alert('Все файлы вместе — ' + formatSize(totalSize) + ', а можно не больше 50 МБ. Уменьшите сканы.');
+        return false;
+    }
+
+    // Сохраняем данные
+    state.formData = {
+        fio, inn, phone, email,
+        company, kpp, ogrn,
+    };
+    return true;
+}
+
+document.getElementById('btn-next-2').addEventListener('click', () => {
+    if (validateStep2()) goToStep(3);
+});
+
+document.getElementById('btn-back-2').addEventListener('click', () => goToStep(1));
+
+/* ============================================================
+   ШАГ 3: ПРОВЕРКА
+   ============================================================ */
+function buildReview() {
+    const entityLabel = DOC_CONFIG[state.entity].label;
+    const docs = DOC_CONFIG[state.entity].documents;
+
+    // Сводка данных
+    let dataRows = `
+        <div class="review-row"><span class="label">Тип субъекта</span><span class="value">${entityLabel}</span></div>
+        <div class="review-row"><span class="label">ФИО</span><span class="value">${esc(state.formData.fio) || '—'}</span></div>
+        <div class="review-row"><span class="label">ИНН</span><span class="value">${esc(state.formData.inn) || '—'}</span></div>
+        <div class="review-row"><span class="label">Телефон</span><span class="value">${esc(state.formData.phone) || '—'}</span></div>
+        <div class="review-row"><span class="label">Email</span><span class="value">${esc(state.formData.email) || '—'}</span></div>
+    `;
+    if (state.entity === 'ooo') {
+        dataRows += `
+            <div class="review-row"><span class="label">Организация</span><span class="value">${esc(state.formData.company) || '—'}</span></div>
+            <div class="review-row"><span class="label">КПП</span><span class="value">${esc(state.formData.kpp) || '—'}</span></div>
+        `;
+    }
+    if (state.entity !== 'self') {
+        dataRows += `
+            <div class="review-row"><span class="label">${state.entity === 'ip' ? 'ОГРНИП' : 'ОГРН'}</span><span class="value">${esc(state.formData.ogrn) || '—'}</span></div>
+        `;
+    }
+
+    // Документы
+    const fileRows = docs.map(doc => {
+        const files = state.files[doc.id] || [];
+        const hasFile = files.length > 0;
+        const cls = hasFile ? '' : (doc.required ? 'missing' : '');
+        const label = hasFile
+            ? files.map(f => f.name).join(', ')
+            : (doc.required ? 'Не загружено' : 'Не загружено (опционально)');
+        return `
+            <div class="review-file ${cls}">
+                <div class="file-check">${hasFile ? '✓' : '×'}</div>
+                <div class="file-label" style="flex:1; min-width:0;">
+                    <div style="font-weight:700; color:#0f172a;">${doc.name}</div>
+                    <div style="font-size:11px; color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${label}">${label}</div>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    // Чек-лист
+    const checklist = `
+        <div class="check-item">
+            Все документы будут проверены вручную отделом комплаенса в течение 3 рабочих дней.
+        </div>
+        <div class="check-item">
+            Проверка ЕГРИП/ЕГРЮЛ выполняется через <strong>egrul.nalog.ru</strong> — убедитесь, что статус «Действующий».
+        </div>
+        <div class="check-item">
+            Для самозанятых проверяется справка из «Мой налог» — скриншот должен содержать ИНН и отметку «Действующий».
+        </div>
+        <div class="check-item warn">
+            Если обнаружатся расхождения или поддельные документы — аккаунт будет заблокирован без возможности восстановления.
+        </div>
+    `;
+
+    document.getElementById('review-content').innerHTML = `
+        <div class="review-section">
+            <div class="review-title">
+                Данные субъекта
+                <span class="edit-link" onclick="goToStep(2)">Изменить</span>
+            </div>
+            ${dataRows}
+        </div>
+        <div class="review-section">
+            <div class="review-title">
+                Загруженные документы
+                <span class="edit-link" onclick="goToStep(2)">Изменить</span>
+            </div>
+            <div class="review-files">${fileRows}</div>
+        </div>
+    `;
+
+    document.getElementById('checklist').innerHTML = checklist;
+
+    // Активируем кнопку отправки только после согласия
+    const consent = document.getElementById('consent');
+    const submitBtn = document.getElementById('btn-submit');
+    consent.checked = false;
+    submitBtn.disabled = true;
+    consent.onchange = () => { submitBtn.disabled = !consent.checked; };
+}
+
+document.getElementById('btn-back-3').addEventListener('click', () => goToStep(2));
+
+document.getElementById('btn-submit').addEventListener('click', async () => {
+    if (!document.getElementById('consent').checked) return;
+    const btn = document.getElementById('btn-submit');
+    const params = new URLSearchParams({
+        account_type: ENTITY_TO_SERVER[state.entity],
+        full_name: state.formData.fio,
+        inn: state.formData.inn,
+        phone: state.formData.phone,
+        email: state.formData.email,
+    });
+    if (state.entity === 'ooo') {
+        params.set('company_name', state.formData.company);
+        params.set('kpp', state.formData.kpp);
+    }
+    if (state.entity !== 'self') params.set('ogrn', state.formData.ogrn);
+
+    // Файлы документов: поле doc_<id>, только документы выбранного типа.
+    const body = new FormData();
+    params.forEach((value, key) => body.append(key, value));
+    for (const doc of DOC_CONFIG[state.entity].documents) {
+        (state.files[doc.id] || []).forEach(file => body.append('doc_' + doc.id, file, file.name));
+    }
+
+    const label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Отправка…';
+    try {
+        const res = await fetch('/seller_register', {
+            method: 'POST',
+            body,
+            credentials: 'same-origin',
+        });
+        const data = await res.json().catch(() => ({}));
+        if (data.redirect && (data.ok || res.status === 401)) {
+            window.location.href = data.redirect;
+            return;
+        }
+        alert(data.error || 'Не удалось отправить заявку. Попробуйте ещё раз.');
+        goToStep(2);
+    } catch (err) {
+        alert('Нет связи с сервером. Попробуйте ещё раз.');
+    } finally {
+        btn.textContent = label;
+        btn.disabled = !document.getElementById('consent').checked;
+    }
+});
+
+// Подставить уже известные данные аккаунта и текущий статус.
+(function applyPrefill() {
+    const p = window.SELLER_PREFILL || {};
+    const set = (id, v) => { const el = document.getElementById(id); if (el && v && !el.value) el.value = v; };
+    set('fio', p.full_name); set('inn', p.inn); set('phone', p.phone); set('email', p.email);
+    set('company', p.company_name); set('kpp', p.kpp); set('ogrn', p.ogrn);
+    const entity = SERVER_TO_ENTITY[p.entity];
+    const card = entity && document.querySelector('.entity-card[data-entity="' + entity + '"]');
+    if (card) card.click();
+})();
+</script>
+</body>
+</html>

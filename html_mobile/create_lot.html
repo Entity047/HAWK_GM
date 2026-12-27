@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Новый лот · Аукцион - HAWK</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#eef1f5;color:#1c3d5a;min-height:100vh;display:flex;flex-direction:column}
+header{background:#eef1f5;padding:15px 40px;display:flex;align-items:center;justify-content:space-between;font-size:14px;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid #d1d5db;flex-shrink:0;position:sticky;top:0;z-index:20}
+.header-left{display:flex;align-items:center;gap:20px;font-weight:bold}
+.logo-hawk{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:900;color:#2563eb;letter-spacing:2px;text-transform:uppercase;font-family:'Arial Black',Impact,sans-serif}
+.logo-icon{display:flex;gap:2px;align-items:center}
+.logo-icon span{display:block;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:10px solid #2563eb}
+.logo-icon span:first-child{transform:rotate(-30deg)}
+.logo-icon span:last-child{transform:rotate(30deg)}
+.nav-links{display:flex;gap:30px;margin-left:20px}
+.nav-links a{text-decoration:none;color:#1c3d5a;font-weight:600;opacity:.6;transition:opacity .2s}
+.nav-links a:hover,.nav-links a.active{opacity:1;color:#2563eb}
+.header-right{display:flex;align-items:center;gap:20px;font-weight:600}
+.header-right a{text-decoration:none;color:#2563eb;font-weight:600}
+.admin-badge{background:#ef4444;color:#fff;padding:4px 10px;border-radius:3px;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;box-shadow:0 0 0 3px rgba(239,68,68,.15)}
+
+.main-layout{display:flex;flex:1;padding:30px 40px 60px;gap:40px;max-width:1280px;margin:0 auto;width:100%}
+
+.sidebar{width:300px;flex-shrink:0;position:relative}
+.sidebar::before{content:'';position:absolute;left:-20px;top:0;width:4px;height:80px;background:#ef4444}
+.sidebar h1{font-size:22px;margin-bottom:20px;text-transform:uppercase;color:#0f172a;letter-spacing:1px;font-weight:900}
+.sidebar p{font-size:13px;line-height:1.6;margin-bottom:14px;color:#475569;text-align:justify}
+.info-block{background:#fff;border-radius:6px;padding:16px;margin-bottom:12px;border-left:3px solid #ef4444;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+.info-block h4{font-size:11px;font-weight:800;text-transform:uppercase;color:#0f172a;margin-bottom:5px;letter-spacing:.5px;display:flex;align-items:center;gap:6px}
+.info-block h4 .dot{width:6px;height:6px;background:#ef4444;border-radius:50%}
+.info-block p{font-size:12px;color:#64748b;margin:0;line-height:1.5;text-align:left}
+
+.stepper{margin-top:30px}
+.step-item{display:flex;align-items:flex-start;gap:12px;margin-bottom:20px}
+.step-num{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:#e2e8f0;color:#64748b;border:2px solid #cbd5e1;transition:all .3s}
+.step-item.active .step-num{background:#2563eb;color:#fff;border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.15)}
+.step-item.done .step-num{background:#10b981;color:#fff;border-color:#10b981}
+.step-text{font-size:13px;font-weight:600;color:#64748b;padding-top:5px}
+.step-item.active .step-text{color:#0f172a;font-weight:800}
+.step-item.done .step-text{color:#10b981}
+.step-desc{display:block;font-size:11px;color:#94a3b8;font-weight:400;margin-top:2px}
+
+.wizard{flex:1;min-width:0}
+.wizard-progress{display:flex;align-items:center;margin-bottom:30px;background:#fff;padding:16px 24px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.04);border-top:3px solid #ef4444}
+.progress-step{flex:1;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px}
+.progress-step.active{color:#2563eb}
+.progress-step.done{color:#10b981}
+.progress-bullet{width:22px;height:22px;border-radius:50%;background:#e2e8f0;color:#64748b;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0}
+.progress-step.active .progress-bullet{background:#2563eb;color:#fff}
+.progress-step.done .progress-bullet{background:#10b981;color:#fff}
+.progress-line{flex:1;height:2px;background:#e2e8f0;margin:0 8px;max-width:60px}
+.progress-line.done{background:#10b981}
+
+.step-panel{display:none}
+.step-panel.active{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.panel-card{background:#fff;border-radius:6px;padding:30px;box-shadow:0 4px 14px rgba(0,0,0,.06);position:relative;overflow:hidden}
+.panel-card::before{content:'';display:block;height:4px;background:#ef4444;position:absolute;top:0;left:0;right:0}
+.panel-title{font-size:20px;font-weight:900;text-transform:uppercase;color:#0f172a;letter-spacing:1px;margin-bottom:6px}
+.panel-sub{font-size:12px;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:25px}
+
+.form-section{margin-bottom:30px}
+.form-section-title{font-size:13px;font-weight:800;text-transform:uppercase;color:#1c3d5a;letter-spacing:1px;margin-bottom:15px;padding-bottom:8px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:8px}
+.form-section-title::before{content:'';width:3px;height:14px;background:#ef4444;border-radius:1px}
+.input-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.input-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.input-group{display:flex;flex-direction:column;gap:5px;margin-bottom:16px}
+.input-group label{font-size:10px;color:#64748b;text-transform:uppercase;font-weight:700;letter-spacing:.5px}
+.input-group label .req{color:#ef4444}
+.input-group input,.input-group select,.input-group textarea{padding:12px;border:1px solid #cbd5e1;border-radius:4px;font-size:14px;color:#1e293b;background:#f8fafc;outline:none;font-family:inherit;transition:border-color .2s,background .2s;width:100%}
+.input-group input:focus,.input-group select:focus,.input-group textarea:focus{border-color:#2563eb;background:#fff;box-shadow:0 0 0 2px rgba(37,99,235,.1)}
+.input-group textarea{resize:vertical;min-height:100px}
+.input-hint{font-size:10px;color:#94a3b8;margin-top:2px}
+
+.photo-dropzone{border:2px dashed #cbd5e1;border-radius:6px;padding:24px;text-align:center;cursor:pointer;transition:all .2s;background:#fff;position:relative}
+.photo-dropzone:hover{border-color:#2563eb;background:#eff6ff}
+.photo-dropzone.dragover{border-color:#2563eb;background:#eff6ff}
+.photo-dropzone input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.photo-dropzone-icon{font-size:32px;color:#94a3b8;margin-bottom:8px}
+.photo-dropzone-text{font-size:13px;color:#64748b}
+.photo-dropzone-text strong{color:#2563eb;font-weight:700}
+.photo-formats{font-size:10px;color:#94a3b8;margin-top:6px;text-transform:uppercase;letter-spacing:.5px}
+.photo-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-top:12px}
+.photo-thumb{position:relative;aspect-ratio:1/1;border-radius:6px;background:#f1f5f9;background-size:cover;background-position:center;border:1px solid #e2e8f0}
+.photo-thumb .remove{position:absolute;top:4px;right:4px;width:22px;height:22px;background:rgba(239,68,68,.95);color:#fff;border:none;border-radius:50%;cursor:pointer;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center}
+
+.actions{display:flex;justify-content:space-between;align-items:center;margin-top:30px;padding-top:20px;border-top:1px solid #e2e8f0;gap:12px}
+.btn{padding:13px 26px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;border-radius:4px;cursor:pointer;border:none;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:#2563eb;color:#fff}
+.btn-primary:hover:not(:disabled){background:#1d4ed8}
+.btn-primary:disabled{background:#cbd5e1;color:#94a3b8;cursor:not-allowed}
+.btn-outline{background:transparent;color:#475569;border:1px solid #cbd5e1}
+.btn-outline:hover{background:#f1f5f9;border-color:#94a3b8}
+
+.review-section{background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:18px 20px;margin-bottom:16px}
+.review-title{font-size:12px;font-weight:800;text-transform:uppercase;color:#1c3d5a;letter-spacing:.8px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.review-title .edit-link{font-size:11px;color:#2563eb;cursor:pointer;font-weight:700;text-transform:none;letter-spacing:0}
+.review-title .edit-link:hover{text-decoration:underline}
+.review-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px dashed #e2e8f0}
+.review-row:last-child{border-bottom:none}
+.review-row .label{color:#64748b}
+.review-row .value{color:#0f172a;font-weight:600;text-align:right;max-width:60%;word-break:break-word}
+
+.checklist{display:flex;flex-direction:column;gap:10px;margin-top:15px}
+.check-item{display:flex;align-items:flex-start;gap:10px;font-size:12px;line-height:1.5;color:#475569;padding:10px 12px;background:#f8fafc;border-radius:4px;border-left:3px solid #2563eb}
+.check-item::before{content:'!';color:#2563eb;font-weight:800;flex-shrink:0}
+.check-item.warn{background:#fef3c7;border-left-color:#f59e0b}
+.check-item.warn::before{color:#f59e0b}
+
+.consent{display:flex;align-items:flex-start;gap:10px;margin-top:20px;font-size:12px;line-height:1.5;color:#475569;background:#f1f5f9;padding:14px;border-radius:4px;border:1px solid #e2e8f0}
+.consent input[type="checkbox"]{margin-top:2px;width:16px;height:16px;accent-color:#2563eb;flex-shrink:0;cursor:pointer}
+.consent label{cursor:pointer}
+
+@media(max-width:900px){
+.main-layout{flex-direction:column;padding:20px;gap:20px}
+.sidebar{width:100%}
+.sidebar::before{display:none}
+.stepper{display:flex;gap:12px;margin-top:20px;overflow-x:auto;padding-bottom:8px}
+.step-item{flex-direction:column;align-items:center;text-align:center;margin-bottom:0;min-width:80px}
+.step-text{font-size:11px}
+.wizard-progress{padding:12px 16px}
+.progress-step span:not(.progress-bullet){display:none}
+.panel-card{padding:20px}
+.input-row,.input-row-3{grid-template-columns:1fr}
+.actions{flex-direction:column-reverse;align-items:stretch}
+.btn{justify-content:center}
+.nav-links{display:none}
+}
+
+/* HAWK: responsive layout and touch controls */
+html { -webkit-text-size-adjust: 100%; }
+.mobile-menu { display: none; }
+.users-table-scroll { max-width: 100%; overflow-x: auto; }
+.mobile-menu :focus-visible, .users-table-scroll:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+}
+
+@media (min-width: 901px) and (max-width: 1100px) {
+    header { padding-inline: 20px; }
+    header .header-left, header .header-right { gap: 12px; }
+    header .nav-links { margin-left: 0; gap: 14px; }
+}
+
+@media (max-width: 900px) {
+    body { height: auto; min-height: 100svh; overflow: visible; overflow-wrap: anywhere; }
+    header {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: #eef1f5;
+        min-height: 64px;
+        gap: 8px;
+        padding: max(9px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 9px max(14px, env(safe-area-inset-left));
+        font-size: 11px;
+        letter-spacing: .4px;
+    }
+    header .logo-hawk { font-size: 20px; gap: 6px; }
+    header .header-left { min-width: 0; gap: 0; }
+    header .header-right { gap: 8px; }
+    header .nav-links, header .header-balance, header .admin-badge,
+    .header-mobile-extra, .header-divider { display: none; }
+    header .header-right > a[href="/profile"] { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 4px; }
+    .mobile-menu { display: block; }
+    .mobile-menu summary {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 44px;
+        min-width: 44px;
+        padding-inline: 9px;
+        list-style: none;
+        cursor: pointer;
+        color: #1c3d5a;
+        background: #fff;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font-weight: 700;
+    }
+    .mobile-menu summary::-webkit-details-marker { display: none; }
+    .mobile-menu summary svg { width: 18px; height: 18px; }
+    .mobile-menu[open] summary { color: #2563eb; border-color: #2563eb; }
+    .mobile-menu nav {
+        position: absolute;
+        inset: 100% 0 auto;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        max-height: 65dvh;
+        overflow: auto;
+        padding: 12px max(14px, env(safe-area-inset-right)) 14px max(14px, env(safe-area-inset-left));
+        background: #eef1f5;
+        border-bottom: 1px solid #d1d5db;
+        box-shadow: 0 10px 22px #0f172a22;
+    }
+    .mobile-menu:not([open]) nav { display: none; }
+    .mobile-menu nav a {
+        display: flex;
+        align-items: center;
+        min-height: 46px;
+        padding: 8px 12px;
+        background: #fff;
+        border-radius: 8px;
+        text-decoration: none;
+        color: #1c3d5a;
+        font-size: 12px;
+    }
+    .mobile-menu nav a.active { color: #1d4ed8; background: #dbeafe; }
+
+    .main-layout {
+        flex-direction: column;
+        gap: 16px;
+        padding: 16px max(12px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+        overflow: visible;
+        min-width: 0;
+    }
+    .main-layout > * { min-width: 0; max-width: 100%; }
+    .sidebar { width: 100%; }
+    .sidebar::before { display: none; }
+    .sidebar h1 { text-transform: none; letter-spacing: .2px; line-height: 1.2; margin-bottom: 10px; font-size: clamp(22px, 5.5vw, 28px); }
+    .sidebar p { text-align: left; font-size: 14px; }
+    .sidebar-intro p:last-child { margin-bottom: 0; }
+    .split-sidebar .sidebar { display: contents; }
+    .split-sidebar .sidebar-intro { order: -1; }
+    .split-sidebar .sidebar-help { order: 2; }
+    .sidebar-help .info-block p, .sidebar-help .contact-card p { font-size: 13px; margin-bottom: 0; }
+    .panel-card, .checkout-section, .support-form, .summary-card { padding: 18px 14px; border-radius: 10px; }
+    .panel-title, .form-title { font-size: 20px; line-height: 1.25; letter-spacing: .3px; }
+    .input-group, .filter-group { min-width: 0; }
+    input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea { font-size: 16px !important; max-width: 100%; min-height: 44px; }
+    button, .btn, .action-btn, .btn-action { min-height: 44px; touch-action: manipulation; }
+    .filters, .filters-actions, .product-footer { gap: 8px; }
+    .modal-overlay { padding: 12px; }
+    .modal-content { max-height: calc(100dvh - 32px); overflow: auto; overscroll-behavior: contain; }
+    .modal-header, .modal-body, .modal-footer { padding: 14px; }
+    .modal-footer, .modal-header, .bid-actions { flex-wrap: wrap; }
+    .notice { max-width: calc(100vw - 24px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mobile-menu *, .step-panel.active, .lot-timer, .live-dot { animation: none !important; transition: none !important; }
+}
+
+@media (max-width: 900px) {
+
+.stepper { display: none; }
+.wizard { min-width: 0; scroll-margin-top: calc(76px + env(safe-area-inset-top)); }
+.wizard-progress { padding: 14px 8px; margin-bottom: 14px; border-radius: 10px; }
+.progress-step { flex: 1; min-width: 0; flex-direction: column; gap: 6px; text-align: center; font-size: 10px; letter-spacing: 0; }
+.progress-step span:not(.progress-bullet) { display: block; }
+.progress-bullet { width: 28px; height: 28px; }
+.progress-line { flex: 0 1 32px; align-self: start; margin: 13px 4px 0; }
+.input-row, .input-row-3 { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.input-group input, .input-group textarea, .input-group select { min-width: 0; }
+.actions > span:empty, .upload-desktop { display: none; }
+.actions .btn { min-height: 50px; }
+.photo-dropzone { padding: 16px 10px; }
+.photo-dropzone input[type="file"] { width: 100%; height: 100%; }
+.photo-dropzone:focus-within { outline: 2px solid #2563eb; outline-offset: 2px; }
+.photo-preview { grid-template-columns: repeat(auto-fill, minmax(min(100%, 86px), 1fr)); }
+.photo-thumb .remove { width: 44px; height: 44px; top: 0; right: 0; font-size: 20px; background: radial-gradient(circle, #b91c1c 47%, transparent 49%); }
+.review-section { padding: 12px; }
+.review-title { flex-wrap: wrap; gap: 8px; }
+.review-row { display: grid; gap: 4px; padding-block: 8px; }
+.review-row .value { max-width: 100%; text-align: left; }
+.check-item { display: block; }
+.check-item::before { margin-right: 6px; }
+.consent input[type="checkbox"] { width: 22px; height: 22px; }
+
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="header-left">
+<div class="logo-hawk"><div class="logo-icon"><span></span><span></span></div>HAWK</div>
+<div class="nav-links">
+<a href="/about_us">О НАС</a>
+<a href="/forum">ФОРУМ</a>
+<a href="/marketplace">МАГАЗИН</a>
+<a href="/auction" class="active">АУКЦИОН</a>
+<a href="/topup">ПОПОЛНЕНИЕ</a>
+<a href="/support">ПОДДЕРЖКА</a>
+</div>
+</div>
+<div class="header-right">
+<span class="admin-badge">ADMIN</span>
+<a href="/profile">ПРОФИЛЬ</a>
+
+<details class="mobile-menu"><summary aria-label="Меню сайта"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Меню</summary><nav aria-label="Мобильная навигация">
+<a href="/about_us">О НАС</a>
+<a href="/forum">ФОРУМ</a>
+<a href="/marketplace">МАГАЗИН</a>
+<a href="/auction" class="active">АУКЦИОН</a>
+<a href="/topup">ПОПОЛНЕНИЕ</a>
+<a href="/support">ПОДДЕРЖКА</a>
+
+</nav></details>
+</div>
+</header>
+
+<div class="main-layout split-sidebar">
+
+<aside class="sidebar">
+<div class="sidebar-intro">
+<h1>Новый лот</h1>
+<p>Вы создаёте лот для <strong>аукциона</strong>. Документы на товар не требуются — публикация доступна только администрации.</p>
+<p>Укажите стартовую цену, шаг ставки и время окончания. Лот сразу попадает в общий список аукциона.</p>
+
+</div>
+<div class="sidebar-help"><div class="info-block">
+<h4><span class="dot"></span>Стартовая цена</h4>
+<p>Минимальная цена, с которой начинаются торги.</p>
+</div>
+<div class="info-block">
+<h4><span class="dot"></span>Шаг ставки</h4>
+<p>Минимальное повышение цены за одну ставку.</p>
+</div>
+<div class="info-block">
+<h4><span class="dot"></span>Время окончания</h4>
+<p>Лот закрывается автоматически. Ставки после времени не принимаются.</p>
+</div>
+
+<div class="stepper" id="stepper">
+<div class="step-item active" data-step="1"><div class="step-num">1</div><div class="step-text">Лот<span class="step-desc">Название, цена, фото</span></div></div>
+<div class="step-item" data-step="2"><div class="step-num">2</div><div class="step-text">Торги<span class="step-desc">Старт, шаг, окончание</span></div></div>
+<div class="step-item" data-step="3"><div class="step-num">3</div><div class="step-text">Проверка<span class="step-desc">Финальное подтверждение</span></div></div>
+</div>
+</div>
+</aside>
+
+<main class="wizard">
+
+<div class="wizard-progress">
+<div class="progress-step active" aria-current="step" data-step="1"><span class="progress-bullet">1</span><span>Лот</span></div>
+<div class="progress-line" data-line="1"></div>
+<div class="progress-step" data-step="2"><span class="progress-bullet">2</span><span>Торги</span></div>
+<div class="progress-line" data-line="2"></div>
+<div class="progress-step" data-step="3"><span class="progress-bullet">3</span><span>Проверка</span></div>
+</div>
+
+<!-- ШАГ 1 -->
+<div class="step-panel active" data-panel="1">
+<div class="panel-card">
+<div class="panel-title">Шаг 1 · Данные лота</div>
+<div class="panel-sub">Аукцион</div>
+
+<form id="form-lot" onsubmit="return false;">
+<div class="form-section">
+<div class="form-section-title">Основное</div>
+<div class="input-group">
+<label for="a-name">Название лота <span class="req">*</span></label>
+<input type="text" id="a-name" placeholder="Видеокарта HAWK Quantum, 16 ГБ GDDR7" required maxlength="120">
+<span class="input-hint">До 120 символов</span>
+</div>
+<div class="input-row">
+<div class="input-group">
+<label for="a-category">Категория <span class="req">*</span></label>
+<select id="a-category" required>
+<option value="">— выберите —</option>
+<option value="electronics">Электроника</option>
+<option value="computers">Компьютеры и комплектующие</option>
+<option value="wearables">Носимая электроника</option>
+<option value="accessories">Аксессуары</option>
+<option value="clothing">Одежда и обувь</option>
+<option value="cosmetics">Косметика и парфюмерия</option>
+<option value="other">Другое</option>
+</select>
+</div>
+<div class="input-group">
+<label for="a-condition">Состояние <span class="req">*</span></label>
+<select id="a-condition" required>
+<option value="">— выберите —</option>
+<option value="new">Новый</option>
+<option value="like_new">Как новый</option>
+<option value="used">Б/у</option>
+<option value="refurbished">Восстановленный</option>
+</select>
+</div>
+</div>
+</div>
+
+<div class="form-section">
+<div class="form-section-title">Описание</div>
+<div class="input-group">
+<label for="a-tagline">Краткое описание (tagline) <span class="req">*</span></label>
+<input type="text" id="a-tagline" placeholder="Флагманская видеокарта с поддержкой нейросетей" maxlength="200" required>
+</div>
+<div class="input-group">
+<label for="a-description">Полное описание <span class="req">*</span></label>
+<textarea id="a-description" placeholder="Подробное описание характеристик, комплектации и состояния..." maxlength="2000" required></textarea>
+</div>
+</div>
+
+<div class="form-section">
+<div class="form-section-title">Фотографии</div>
+<div class="photo-dropzone" id="photo-dropzone">
+<input type="file" accept=".jpg,.jpeg,.png" multiple id="photo-input" aria-label="Фотографии лота">
+<div class="photo-dropzone-icon">↑</div>
+<div class="photo-dropzone-text"><strong>Загрузите фото</strong><span class="upload-desktop"> или перетащите</span></div>
+<div class="photo-formats">JPG · PNG · до 20 МБ · до 5 файлов</div>
+</div>
+<div class="photo-preview" id="photo-preview"></div>
+</div>
+</form>
+
+<div class="actions">
+<span></span>
+<button class="btn btn-primary" id="btn-next-1">Далее →</button>
+</div>
+</div>
+</div>
+
+<!-- ШАГ 2 -->
+<div class="step-panel" data-panel="2">
+<div class="panel-card">
+<div class="panel-title">Шаг 2 · Параметры торгов</div>
+<div class="panel-sub">Аукцион</div>
+
+<div class="form-section">
+<div class="form-section-title">Цены</div>
+<div class="input-row">
+<div class="input-group">
+<label for="a-start-price">Стартовая цена, $ <span class="req">*</span></label>
+<input type="number" inputmode="numeric" id="a-start-price" placeholder="5000" min="1" max="1000000" step="1" required>
+<span class="input-hint">С этой цены начинаются торги</span>
+</div>
+<div class="input-group">
+<label for="a-bid-step">Шаг ставки, $ <span class="req">*</span></label>
+<input type="number" inputmode="numeric" id="a-bid-step" placeholder="100" min="1" max="100000" step="1" required>
+<span class="input-hint">Минимальное повышение</span>
+</div>
+</div>
+<div class="input-row">
+<div class="input-group">
+<label for="a-buyout-price">Блиц-цена, $</label>
+<input type="number" inputmode="numeric" id="a-buyout-price" placeholder="15000" min="0" max="1000000" step="1">
+<span class="input-hint">Мгновенный выкуп (опционально)</span>
+</div>
+<div class="input-group">
+<label for="a-reserve-price">Резервная цена, $</label>
+<input type="number" inputmode="numeric" id="a-reserve-price" placeholder="8000" min="0" max="1000000" step="1">
+<span class="input-hint">Минимум для продажи (скрыто)</span>
+</div>
+</div>
+</div>
+
+<div class="form-section">
+<div class="form-section-title">Время</div>
+<div class="input-row">
+<div class="input-group">
+<label for="a-start-time">Начало торгов <span class="req">*</span></label>
+<input type="datetime-local" id="a-start-time" required>
+</div>
+<div class="input-group">
+<label for="a-end-time">Окончание торгов <span class="req">*</span></label>
+<input type="datetime-local" id="a-end-time" required>
+</div>
+</div>
+<div class="input-group">
+<label for="a-limit">Лимит на пользователя <span class="req">*</span></label>
+<input type="number" inputmode="numeric" id="a-limit" placeholder="1" min="1" max="10" step="1" value="1" required>
+<span class="input-hint">Сколько лотов этой серии (с таким же названием) может выиграть один участник</span>
+</div>
+</div>
+
+<div class="actions">
+<button class="btn btn-outline" id="btn-back-2">← Назад</button>
+<button class="btn btn-primary" id="btn-next-2">Далее →</button>
+</div>
+</div>
+</div>
+
+<!-- ШАГ 3 -->
+<div class="step-panel" data-panel="3">
+<div class="panel-card">
+<div class="panel-title">Шаг 3 · Проверка</div>
+<div class="panel-sub">Проверьте всё перед публикацией</div>
+
+<div id="review-content"></div>
+<div class="checklist" id="checklist"></div>
+
+<div class="consent">
+<input type="checkbox" id="consent" required>
+<label for="consent">Я подтверждаю, что данные лота указаны верно, и даю согласие на публикацию в аукционе HAWK. Лот будет доступен всем пользователям после подтверждения.</label>
+</div>
+
+<div class="actions">
+<button class="btn btn-outline" id="btn-back-3">← Назад</button>
+<button class="btn btn-primary" id="btn-submit" disabled>Опубликовать лот</button>
+</div>
+</div>
+</div>
+
+</main>
+</div>
+
+<script>
+/* ============================================================
+   КОНФИГ
+   ============================================================ */
+const MAX_FILE_SIZE = 20 * 1024 * 1024;
+const ALLOWED_IMAGE = ['image/jpeg','image/png','image/jpg'];
+const MAX_PHOTOS = 5;
+
+/* ============================================================
+   СОСТОЯНИЕ
+   ============================================================ */
+const state = { step:1, photos:[], lotData:{} };
+
+/* ============================================================
+   УТИЛИТЫ
+   ============================================================ */
+function formatSize(b){if(b<1024)return b+' B';if(b<1048576)return (b/1024).toFixed(1)+' KB';return (b/1048576).toFixed(2)+' MB'}
+function isValidFile(file,allowed){
+const ext='.'+file.name.split('.').pop().toLowerCase();
+const okType=allowed.includes(file.type)||['.jpg','.jpeg','.png'].includes(ext);
+if(!okType)return {ok:false,error:'Неподдерживаемый формат (JPG, PNG)'};
+if(file.size>MAX_FILE_SIZE)return {ok:false,error:'Файл больше 20 МБ ('+formatSize(file.size)+')'};
+return {ok:true};
+}
+function fmtDate(dt){
+if(!dt)return '—';
+const d=new Date(dt);
+return d.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+
+/* ============================================================
+   НАВИГАЦИЯ
+   ============================================================ */
+function goToStep(n){
+state.step=n;
+document.querySelectorAll('.step-panel').forEach(p=>p.classList.toggle('active',parseInt(p.dataset.panel)===n));
+document.querySelectorAll('.progress-step').forEach(s=>{const step=parseInt(s.dataset.step);s.classList.toggle('active',step===n);s.classList.toggle('done',step<n)});
+document.querySelectorAll('.progress-line').forEach(l=>{const line=parseInt(l.dataset.line);l.classList.toggle('done',line<n)});
+document.querySelectorAll('#stepper .step-item').forEach(s=>{const step=parseInt(s.dataset.step);s.classList.toggle('active',step===n);s.classList.toggle('done',step<n)});
+const narrow = window.matchMedia('(max-width: 900px)').matches;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('.progress-step').forEach(step => {
+    if (Number(step.dataset.step) === n) step.setAttribute('aria-current', 'step');
+    else step.removeAttribute('aria-current');
+});
+if (narrow) {
+    const heading = document.querySelector('.step-panel.active .panel-title');
+    heading.tabIndex = -1;
+    heading.focus({preventScroll: true});
+    document.querySelector('.wizard').scrollIntoView({block: 'start'});
+} else {
+    window.scrollTo({top: 0, behavior: reducedMotion ? 'auto' : 'smooth'});
+}
+if(n===3)buildReview();
+}
+
+/* ============================================================
+   ШАГ 1 — ФОТО
+   ============================================================ */
+const photoDropzone=document.getElementById('photo-dropzone');
+const photoInput=document.getElementById('photo-input');
+const photoPreview=document.getElementById('photo-preview');
+
+photoDropzone.addEventListener('click',e=>{if(e.target.tagName!=='INPUT')photoInput.click()});
+photoDropzone.addEventListener('dragover',e=>{e.preventDefault();photoDropzone.classList.add('dragover')});
+photoDropzone.addEventListener('dragleave',()=>photoDropzone.classList.remove('dragover'));
+photoDropzone.addEventListener('drop',e=>{e.preventDefault();photoDropzone.classList.remove('dragover');handlePhotos(Array.from(e.dataTransfer.files))});
+photoInput.addEventListener('change',()=>{handlePhotos(Array.from(photoInput.files));photoInput.value=''});
+
+function handlePhotos(files){
+const errors=[];
+for(const file of files){
+const check=isValidFile(file,ALLOWED_IMAGE);
+if(!check.ok){errors.push(file.name+': '+check.error);continue}
+if(state.photos.length>=MAX_PHOTOS){errors.push('Максимум '+MAX_PHOTOS+' фото');break}
+state.photos.push(file);
+}
+renderPhotos();
+if(errors.length)alert('Ошибки:\n\n'+errors.join('\n'));
+}
+
+function renderPhotos(){
+photoPreview.innerHTML=state.photos.map((f,i)=>{
+const url=URL.createObjectURL(f);
+return `<div class="photo-thumb" style="background-image:url('${url}')"><button type="button" class="remove" data-idx="${i}" title="Удалить">×</button></div>`;
+}).join('');
+photoPreview.querySelectorAll('.remove').forEach(btn=>{
+btn.addEventListener('click',()=>{state.photos.splice(parseInt(btn.dataset.idx),1);renderPhotos()});
+});
+}
+
+/* ============================================================
+   ШАГ 1 → 2
+   ============================================================ */
+document.getElementById('btn-next-1').addEventListener('click',()=>{
+const name=document.getElementById('a-name').value.trim();
+const category=document.getElementById('a-category').value;
+const condition=document.getElementById('a-condition').value;
+const tagline=document.getElementById('a-tagline').value.trim();
+const description=document.getElementById('a-description').value.trim();
+
+if(!name||!category||!condition||!tagline||!description){alert('Заполните все обязательные поля');return}
+if(state.photos.length===0){alert('Загрузите хотя бы одно фото');return}
+
+state.lotData={name,category,condition,tagline,description};
+goToStep(2);
+});
+
+document.getElementById('btn-back-2').addEventListener('click',()=>goToStep(1));
+
+/* ============================================================
+   ШАГ 2 → 3
+   ============================================================ */
+document.getElementById('btn-next-2').addEventListener('click',()=>{
+const startPrice=document.getElementById('a-start-price').value;
+const bidStep=document.getElementById('a-bid-step').value;
+const buyoutPrice=document.getElementById('a-buyout-price').value;
+const reservePrice=document.getElementById('a-reserve-price').value;
+const startTime=document.getElementById('a-start-time').value;
+const endTime=document.getElementById('a-end-time').value;
+const limit=document.getElementById('a-limit').value;
+
+if(!startPrice||!bidStep||!startTime||!endTime){alert('Заполните все обязательные поля');return}
+if(Number(startPrice)<1||Number(startPrice)>1000000){alert('Стартовая цена: 1–1 000 000 $');return}
+if(Number(bidStep)<1){alert('Шаг ставки должен быть больше 0');return}
+if(Number(buyoutPrice)>0&&Number(buyoutPrice)<=Number(startPrice)){alert('Блиц-цена должна быть больше стартовой');return}
+if(Number(reservePrice)>0&&Number(reservePrice)<Number(startPrice)){alert('Резервная цена не может быть меньше стартовой');return}
+if(new Date(endTime)<=new Date(startTime)){alert('Окончание торгов должно быть позже начала');return}
+if(new Date(endTime)<=new Date()){alert('Окончание торгов уже прошло');return}
+
+state.lotData={...state.lotData,
+startPrice:Number(startPrice),
+bidStep:Number(bidStep),
+buyoutPrice:buyoutPrice?Number(buyoutPrice):null,
+reservePrice:reservePrice?Number(reservePrice):null,
+startTime,endTime,
+limit:Number(limit)
+};
+goToStep(3);
+});
+
+/* ============================================================
+   ШАГ 3 — ПРОВЕРКА
+   ============================================================ */
+function buildReview(){
+const p=state.lotData;
+const categoryLabels={electronics:'Электроника',computers:'Компьютеры и комплектующие',wearables:'Носимая электроника',accessories:'Аксессуары',clothing:'Одежда и обувь',cosmetics:'Косметика и парфюмерия',other:'Другое'};
+const conditionLabels={new:'Новый',like_new:'Как новый',used:'Б/у',refurbished:'Восстановленный'};
+
+const dataRows=`
+<div class="review-row"><span class="label">Тип</span><span class="value">Аукционный лот</span></div>
+<div class="review-row"><span class="label">Название</span><span class="value">${p.name}</span></div>
+<div class="review-row"><span class="label">Категория</span><span class="value">${categoryLabels[p.category]||p.category}</span></div>
+<div class="review-row"><span class="label">Состояние</span><span class="value">${conditionLabels[p.condition]||p.condition}</span></div>
+<div class="review-row"><span class="label">Tagline</span><span class="value">${p.tagline}</span></div>
+<div class="review-row"><span class="label">Фото</span><span class="value">${state.photos.length} шт.</span></div>`;
+
+const bidRows=`
+<div class="review-row"><span class="label">Стартовая цена</span><span class="value">${p.startPrice.toLocaleString('ru-RU')} $</span></div>
+<div class="review-row"><span class="label">Шаг ставки</span><span class="value">${p.bidStep.toLocaleString('ru-RU')} $</span></div>
+${p.buyoutPrice?`<div class="review-row"><span class="label">Блиц-цена</span><span class="value">${p.buyoutPrice.toLocaleString('ru-RU')} $</span></div>`:''}
+${p.reservePrice?`<div class="review-row"><span class="label">Резервная цена</span><span class="value">${p.reservePrice.toLocaleString('ru-RU')} $</span></div>`:''}
+<div class="review-row"><span class="label">Начало</span><span class="value">${fmtDate(p.startTime)}</span></div>
+<div class="review-row"><span class="label">Окончание</span><span class="value">${fmtDate(p.endTime)}</span></div>
+<div class="review-row"><span class="label">Лимит на пользователя</span><span class="value">${p.limit} шт.</span></div>`;
+
+const checklist=`
+<div class="check-item">Лот будет опубликован в общем списке аукциона сразу после подтверждения.</div>
+<div class="check-item">Документы на товар не требуются — публикация выполняется от имени администрации.</div>
+<div class="check-item">Ставки после времени окончания не принимаются. Лот закрывается автоматически.</div>
+<div class="check-item">При достижении блиц-цены лот закрывается досрочно.</div>
+<div class="check-item warn">После публикации изменение цены и времени окончания недоступно.</div>`;
+
+document.getElementById('review-content').innerHTML=`
+<div class="review-section"><div class="review-title">Данные лота<span class="edit-link" onclick="goToStep(1)">Изменить</span></div>${dataRows}</div>
+<div class="review-section"><div class="review-title">Параметры торгов<span class="edit-link" onclick="goToStep(2)">Изменить</span></div>${bidRows}</div>`;
+
+document.getElementById('checklist').innerHTML=checklist;
+
+const consent=document.getElementById('consent');
+const submitBtn=document.getElementById('btn-submit');
+consent.checked=false;
+submitBtn.disabled=true;
+consent.onchange=()=>{submitBtn.disabled=!consent.checked};
+}
+
+document.getElementById('btn-back-3').addEventListener('click',()=>goToStep(2));
+
+document.getElementById('btn-submit').addEventListener('click',async()=>{
+if(!document.getElementById('consent').checked)return;
+const btn=document.getElementById('btn-submit');
+const total=state.photos.reduce((s,f)=>s+f.size,0);
+if(total>50*1024*1024){alert('Фото вместе больше 50 МБ — уменьшите их');return}
+const p=state.lotData;
+const fd=new FormData();
+fd.append('name',p.name);fd.append('category',p.category);fd.append('condition',p.condition);
+fd.append('tagline',p.tagline);fd.append('description',p.description);
+fd.append('start_price',p.startPrice);fd.append('bid_step',p.bidStep);
+fd.append('buyout_price',p.buyoutPrice||'');fd.append('reserve_price',p.reservePrice||'');
+fd.append('limit',p.limit);
+// datetime-local — местное время администратора; на сервер уходит UTC
+fd.append('start_time',new Date(p.startTime).toISOString());
+fd.append('end_time',new Date(p.endTime).toISOString());
+state.photos.forEach(f=>fd.append('photo',f,f.name));
+btn.disabled=true;btn.textContent='Публикуем…';
+try{
+const res=await fetch('/auction/create',{method:'POST',body:fd,credentials:'same-origin',headers:{'Accept':'application/json'}});
+const data=await res.json().catch(()=>null);
+if(res.status===401){location.href='/login';return}
+if(!res.ok||!data||!data.ok){alert('Не удалось опубликовать лот:\n\n'+((data&&data.error)||'ошибка сервера ('+res.status+')'));return}
+location.href=data.redirect||'/auction';
+}catch(e){alert('Нет связи с сервером — попробуйте ещё раз')}
+finally{btn.disabled=!document.getElementById('consent').checked;btn.textContent='Опубликовать лот'}
+});
+
+/* Значения по умолчанию: начало — сейчас, окончание — через сутки */
+(()=>{
+const pad=n=>String(n).padStart(2,'0');
+const local=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const now=new Date();
+const s=document.getElementById('a-start-time'),e=document.getElementById('a-end-time');
+if(!s.value)s.value=local(now);
+if(!e.value)e.value=local(new Date(now.getTime()+24*3600*1000));
+})();
+</script>
+
+<script>
+(() => {
+    const menu = document.querySelector('.mobile-menu');
+    const toggle = menu.querySelector('summary');
+    document.addEventListener('click', event => {
+        if (!menu.contains(event.target) || event.target.closest('.mobile-menu a')) menu.open = false;
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && menu.open) {
+            menu.open = false;
+            toggle.focus();
+        }
+    });
+    window.matchMedia('(max-width: 900px)').addEventListener('change', () => { menu.open = false; });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+venv/
+.venv/
+env/
+
+# Базы данных
+*.db
+*.sqlite
+*.sqlite3
+
+# Пользовательский контент (загруженные файлы)
+data/product_files/
+data/avatars/
+data/seller_docs/
+data/auction_files/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

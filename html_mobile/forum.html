@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Форум - HAWK</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#eef1f5;color:#1c3d5a;min-height:100vh;display:flex;flex-direction:column}
+
+header{background:#eef1f5;padding:15px 40px;display:flex;align-items:center;justify-content:space-between;gap:24px;font-size:14px;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid #d1d5db;flex-shrink:0;position:sticky;top:0;z-index:20}
+.header-left{display:flex;align-items:center;gap:20px;font-weight:bold;flex-shrink:0}
+.logo-hawk{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:900;color:#2563eb;letter-spacing:2px;text-transform:uppercase;font-family:'Arial Black',Impact,sans-serif}
+.logo-icon{display:flex;gap:2px;align-items:center}
+.logo-icon span{display:block;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:10px solid #2563eb}
+.logo-icon span:first-child{transform:rotate(-30deg)}
+.logo-icon span:last-child{transform:rotate(30deg)}
+.nav-links{display:flex;gap:30px;margin-left:20px}
+.nav-links a{text-decoration:none;color:#1c3d5a;font-weight:600;opacity:.6;transition:opacity .2s}
+.nav-links a:hover,.nav-links a.active{opacity:1;color:#2563eb}
+
+.header-search{flex:1;max-width:560px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #d1d5db;border-radius:8px;padding:0 6px 0 14px;height:42px;transition:border-color .2s,box-shadow .2s;text-transform:none;letter-spacing:0}
+.header-search:focus-within{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.header-search svg{width:18px;height:18px;fill:#94a3b8;flex-shrink:0}
+.header-search input{flex:1;border:none;outline:none;background:transparent;font-size:14px;color:#1c3d5a;font-family:inherit;min-width:0}
+.header-search input::placeholder{color:#94a3b8}
+.header-search button{background:#2563eb;color:#fff;border:none;border-radius:6px;height:32px;padding:0 16px;font-size:12px;font-weight:bold;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;transition:background .2s;flex-shrink:0}
+.header-search button:hover{background:#1d4ed8}
+
+.header-right{display:flex;align-items:center;gap:20px;font-weight:600;flex-shrink:0}
+.header-right a{text-decoration:none;color:#2563eb;font-weight:600}
+
+.main-layout{display:flex;flex:1;padding:30px 40px 60px;gap:40px;max-width:1400px;margin:0 auto;width:100%}
+
+.sidebar{width:280px;flex-shrink:0;position:relative}
+.sidebar::before{content:'';position:absolute;left:-20px;top:0;width:4px;height:80px;background:#ef4444}
+.sidebar h1{font-size:22px;margin-bottom:20px;text-transform:uppercase;color:#0f172a;letter-spacing:1px;font-weight:900}
+.sidebar p{font-size:13px;line-height:1.6;margin-bottom:14px;color:#475569;text-align:justify}
+.info-block{background:#fff;border-radius:6px;padding:16px;margin-bottom:12px;border-left:3px solid #2563eb;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+.info-block h4{font-size:11px;font-weight:800;text-transform:uppercase;color:#0f172a;margin-bottom:5px;letter-spacing:.5px;display:flex;align-items:center;gap:6px}
+.info-block h4 .dot{width:6px;height:6px;background:#2563eb;border-radius:50%}
+.info-block p{font-size:12px;color:#64748b;margin:0;line-height:1.5;text-align:left}
+
+.forum-main{flex:1;min-width:0}
+
+.forum-header{background:#fff;border-radius:6px;padding:24px 30px;box-shadow:0 4px 14px rgba(0,0,0,.06);position:relative;overflow:hidden;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.forum-header::before{content:'';display:block;height:4px;background:#ef4444;position:absolute;top:0;left:0;right:0}
+.forum-title{font-size:20px;font-weight:900;text-transform:uppercase;color:#0f172a;letter-spacing:1px;margin-bottom:4px}
+.forum-sub{font-size:12px;color:#64748b;text-transform:uppercase;letter-spacing:1px}
+.forum-count{font-size:12px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:.5px;background:#f8fafc;border:1px solid #e2e8f0;padding:8px 14px;border-radius:4px;white-space:nowrap}
+.forum-count strong{color:#0f172a;font-weight:900}
+
+/* Фильтры */
+.filters{background:#fff;border-radius:6px;padding:18px 24px;box-shadow:0 2px 10px rgba(0,0,0,.05);position:relative;overflow:hidden;margin-bottom:20px}
+.filters::before{content:'';display:block;height:3px;background:#2563eb;position:absolute;top:0;left:0;right:0}
+.filters-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}
+.filter-group{display:flex;flex-direction:column;gap:5px}
+.filter-group label{font-size:10px;color:#64748b;text-transform:uppercase;font-weight:700;letter-spacing:.5px}
+.filter-group select{padding:10px 12px;border:1px solid #cbd5e1;border-radius:4px;font-size:13px;color:#1e293b;background:#f8fafc;outline:none;font-family:inherit;transition:border-color .2s,background .2s;width:100%;cursor:pointer}
+.filter-group select:focus{border-color:#2563eb;background:#fff;box-shadow:0 0 0 2px rgba(37,99,235,.1)}
+
+.filters-actions{display:flex;gap:10px;justify-content:flex-end;align-items:center;padding-top:12px;border-top:1px solid #e2e8f0}
+.filters-actions .filter-tag{font-size:11px;color:#64748b;margin-right:auto;font-weight:600}
+.filters-actions .filter-tag strong{color:#0f172a}
+.btn{padding:9px 18px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;border-radius:4px;cursor:pointer;border:none;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.btn-outline{background:transparent;color:#475569;border:1px solid #cbd5e1}
+.btn-outline:hover{background:#f1f5f9;border-color:#94a3b8}
+.btn-primary{background:#2563eb;color:#fff}
+.btn-primary:hover{background:#1d4ed8}
+
+.section-title{font-size:13px;font-weight:800;text-transform:uppercase;color:#1c3d5a;letter-spacing:1px;margin:0 0 15px;padding-bottom:8px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.section-title .st-left{display:flex;align-items:center;gap:8px}
+.section-title .st-left::before{content:'';width:3px;height:14px;background:#ef4444;border-radius:1px}
+.section-title .st-count{font-size:11px;color:#64748b;font-weight:700;text-transform:none;letter-spacing:0}
+
+/* Сетка товаров */
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+
+.product-card{background:#fff;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.05);position:relative;overflow:hidden;transition:box-shadow .2s,transform .2s;cursor:pointer;text-decoration:none;color:inherit;display:flex;flex-direction:column}
+.product-card:hover{box-shadow:0 8px 24px rgba(0,0,0,.1);transform:translateY(-2px)}
+.product-card::before{content:'';display:block;height:3px;background:#ef4444;position:absolute;top:0;left:0;right:0;z-index:2}
+
+.product-image{width:100%;aspect-ratio:4/3;background:#f1f5f9;background-size:cover;background-position:center;position:relative;border-bottom:1px solid #e2e8f0}
+.product-image::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(15,23,42,.04))}
+
+.product-tag{position:absolute;top:10px;left:10px;z-index:3;background:#2563eb;color:#fff;padding:4px 10px;border-radius:3px;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;box-shadow:0 2px 6px rgba(37,99,235,.35)}
+.product-tag.hot{background:#ef4444;box-shadow:0 2px 6px rgba(239,68,68,.35)}
+.product-tag.new{background:#10b981;box-shadow:0 2px 6px rgba(16,185,129,.35)}
+.product-tag.pinned{background:#1e40af}
+.product-card.pinned::before{background:#2563eb}
+.product-card.no-image .product-image{background-color:#334155}
+.product-tag.closed{background:#94a3b8;box-shadow:0 2px 6px rgba(148,163,184,.35)}
+
+.product-sku{position:absolute;top:10px;right:10px;z-index:3;background:rgba(15,23,42,.85);color:#fff;padding:3px 8px;border-radius:3px;font-size:9px;font-weight:700;letter-spacing:.5px;font-family:monospace}
+
+.product-body{padding:16px;flex:1;display:flex;flex-direction:column;gap:6px}
+.product-category{font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+.product-name{font-size:14px;font-weight:800;color:#0f172a;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:38px}
+.product-desc{font-size:12px;color:#64748b;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}
+
+.product-author{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:10px;border-top:1px dashed #e2e8f0}
+.product-avatar{width:24px;height:24px;border-radius:3px;background:#cbd5e1;background-image:url('https://placehold.co/60x60/334155/white?text=U');background-size:cover;background-position:center;flex-shrink:0}
+.product-author-name{font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.product-footer{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:#f8fafc;border-top:1px solid #e2e8f0;gap:10px}
+.product-date{font-size:11px;color:#64748b;font-weight:600;letter-spacing:.3px}
+.product-actions{display:flex;gap:14px}
+.action-btn{display:flex;align-items:center;gap:5px;font-size:12px;color:#64748b;font-weight:700;transition:color .2s}
+.product-card:hover .action-btn{color:#2563eb}
+.icon-svg{width:15px;height:15px;fill:currentColor}
+
+/* Пустое состояние */
+.empty-state{padding:60px 20px;text-align:center;color:#94a3b8;font-size:14px;background:#f8fafc;border:2px dashed #cbd5e1;border-radius:8px;margin-top:20px;display:none}
+.empty-state.active{display:block}
+.empty-state svg{width:48px;height:48px;fill:#cbd5e1;margin-bottom:12px}
+.empty-state strong{color:#475569;display:block;margin-bottom:6px;font-size:15px}
+
+@media(max-width:1100px){
+.filters-row{grid-template-columns:1fr 1fr}
+.header-search{display:none}
+}
+@media(max-width:900px){
+.main-layout{flex-direction:column;padding:20px;gap:20px}
+.sidebar{width:100%}
+.sidebar::before{display:none}
+.forum-header{padding:20px}
+.filters{padding:16px 18px}
+.filters-row{grid-template-columns:1fr}
+.filters-actions{flex-direction:column;align-items:stretch}
+.filters-actions .filter-tag{margin-right:0;text-align:center}
+.products-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.nav-links{display:none}
+}
+@media(max-width:520px){
+.products-grid{grid-template-columns:1fr}
+}
+
+/* HAWK: responsive layout and touch controls */
+html { -webkit-text-size-adjust: 100%; }
+.mobile-menu { display: none; }
+.users-table-scroll { max-width: 100%; overflow-x: auto; }
+.mobile-menu :focus-visible, .users-table-scroll:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+}
+
+@media (min-width: 901px) and (max-width: 1100px) {
+    header { padding-inline: 20px; }
+    header .header-left, header .header-right { gap: 12px; }
+    header .nav-links { margin-left: 0; gap: 14px; }
+}
+
+@media (max-width: 900px) {
+    body { height: auto; min-height: 100svh; overflow: visible; overflow-wrap: anywhere; }
+    header {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: #eef1f5;
+        min-height: 64px;
+        gap: 8px;
+        padding: max(9px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 9px max(14px, env(safe-area-inset-left));
+        font-size: 11px;
+        letter-spacing: .4px;
+    }
+    header .logo-hawk { font-size: 20px; gap: 6px; }
+    header .header-left { min-width: 0; gap: 0; }
+    header .header-right { gap: 8px; }
+    header .nav-links, header .header-balance, header .admin-badge,
+    .header-mobile-extra, .header-divider { display: none; }
+    header .header-right > a[href="/profile"] { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 4px; }
+    .mobile-menu { display: block; }
+    .mobile-menu summary {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 44px;
+        min-width: 44px;
+        padding-inline: 9px;
+        list-style: none;
+        cursor: pointer;
+        color: #1c3d5a;
+        background: #fff;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font-weight: 700;
+    }
+    .mobile-menu summary::-webkit-details-marker { display: none; }
+    .mobile-menu summary svg { width: 18px; height: 18px; }
+    .mobile-menu[open] summary { color: #2563eb; border-color: #2563eb; }
+    .mobile-menu nav {
+        position: absolute;
+        inset: 100% 0 auto;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        max-height: 65dvh;
+        overflow: auto;
+        padding: 12px max(14px, env(safe-area-inset-right)) 14px max(14px, env(safe-area-inset-left));
+        background: #eef1f5;
+        border-bottom: 1px solid #d1d5db;
+        box-shadow: 0 10px 22px #0f172a22;
+    }
+    .mobile-menu:not([open]) nav { display: none; }
+    .mobile-menu nav a {
+        display: flex;
+        align-items: center;
+        min-height: 46px;
+        padding: 8px 12px;
+        background: #fff;
+        border-radius: 8px;
+        text-decoration: none;
+        color: #1c3d5a;
+        font-size: 12px;
+    }
+    .mobile-menu nav a.active { color: #1d4ed8; background: #dbeafe; }
+
+    .main-layout {
+        flex-direction: column;
+        gap: 16px;
+        padding: 16px max(12px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+        overflow: visible;
+        min-width: 0;
+    }
+    .main-layout > * { min-width: 0; max-width: 100%; }
+    .sidebar { width: 100%; }
+    .sidebar::before { display: none; }
+    .sidebar h1 { text-transform: none; letter-spacing: .2px; line-height: 1.2; margin-bottom: 10px; font-size: clamp(22px, 5.5vw, 28px); }
+    .sidebar p { text-align: left; font-size: 14px; }
+    .sidebar-intro p:last-child { margin-bottom: 0; }
+    .split-sidebar .sidebar { display: contents; }
+    .split-sidebar .sidebar-intro { order: -1; }
+    .split-sidebar .sidebar-help { order: 2; }
+    .sidebar-help .info-block p, .sidebar-help .contact-card p { font-size: 13px; margin-bottom: 0; }
+    .panel-card, .checkout-section, .support-form, .summary-card { padding: 18px 14px; border-radius: 10px; }
+    .panel-title, .form-title { font-size: 20px; line-height: 1.25; letter-spacing: .3px; }
+    .input-group, .filter-group { min-width: 0; }
+    input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea { font-size: 16px !important; max-width: 100%; min-height: 44px; }
+    button, .btn, .action-btn, .btn-action { min-height: 44px; touch-action: manipulation; }
+    .filters, .filters-actions, .product-footer { gap: 8px; }
+    .modal-overlay { padding: 12px; }
+    .modal-content { max-height: calc(100dvh - 32px); overflow: auto; overscroll-behavior: contain; }
+    .modal-header, .modal-body, .modal-footer { padding: 14px; }
+    .modal-footer, .modal-header, .bid-actions { flex-wrap: wrap; }
+    .notice { max-width: calc(100vw - 24px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mobile-menu *, .step-panel.active, .lot-timer, .live-dot { animation: none !important; transition: none !important; }
+}
+
+@media (max-width: 900px) {
+
+header { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+header .header-search { display: flex; grid-column: 1 / -1; grid-row: 2; width: 100%; max-width: none; min-width: 0; height: 54px; }
+.header-search button { height: auto; padding-inline: 10px; }
+.forum-header, .filters { padding: 16px 14px; }
+.products-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
+.product-footer { flex-wrap: wrap; }
+.product-actions { flex-wrap: wrap; }
+.section-title { flex-wrap: wrap; gap: 8px; }
+
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="header-left">
+<div class="logo-hawk"><div class="logo-icon"><span></span><span></span></div>HAWK</div>
+<div class="nav-links">
+<a href="/about_us">О НАС</a>
+<a href="/forum" class="active">ФОРУМ</a>
+<a href="/marketplace">МАГАЗИН</a>
+<a href="/auction">АУКЦИОН</a>
+<a href="/topup">ПОПОЛНЕНИЕ</a>
+<a href="/support">ПОДДЕРЖКА</a>
+</div>
+</div>
+
+<form class="header-search" id="search-form" role="search" onsubmit="event.preventDefault();">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+<input type="search" id="forum-search" placeholder="Поиск по артикулу или названию..." aria-label="Поиск по форуму">
+<button type="submit">Найти</button>
+</form>
+
+<div class="header-right">
+<a href="/profile">ПРОФИЛЬ</a>
+
+<details class="mobile-menu"><summary aria-label="Меню сайта"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Меню</summary><nav aria-label="Мобильная навигация">
+<a href="/about_us">О НАС</a>
+<a href="/forum" class="active">ФОРУМ</a>
+<a href="/marketplace">МАГАЗИН</a>
+<a href="/auction">АУКЦИОН</a>
+<a href="/topup">ПОПОЛНЕНИЕ</a>
+<a href="/support">ПОДДЕРЖКА</a>
+
+</nav></details>
+</div>
+</header>
+
+<div class="main-layout split-sidebar">
+
+<aside class="sidebar">
+<div class="sidebar-intro">
+<h1>Форум</h1>
+<p>Площадка для обсуждения товаров магазина HAWK. Каждая карточка — отдельный товар с полным описанием и веткой комментариев: вопросы продавцу, отзывы, опыт использования.</p>
+
+</div>
+<div class="sidebar-help"><div class="info-block">
+<h4><span class="dot"></span>Как это работает</h4>
+<p>Нажмите на карточку товара, чтобы открыть полное описание и обсуждение. Писать комментарии и ставить лайки могут все вошедшие пользователи.</p>
+</div>
+<div class="info-block">
+<h4><span class="dot"></span>Правила</h4>
+<p>Обсуждение по существу. Без спама и оффтопа. Конфиденциальные данные — только в закрытых ветках.</p>
+</div>
+<div class="info-block">
+<h4><span class="dot"></span>Модерация</h4>
+<p>Модераторы закрепляют важные темы, закрывают обсуждения и удаляют комментарии с нарушениями.</p>
+</div>
+</div>
+</aside>
+
+<main class="forum-main">
+
+
+<!-- ФИЛЬТРЫ -->
+<div class="filters">
+<div class="filters-row">
+<div class="filter-group">
+<label for="filter-category">Категория</label>
+<select id="filter-category">
+<option value="">Все категории</option>
+<option value="computers">Компьютеры и комплектующие</option>
+<option value="electronics">Электроника</option>
+<option value="wearables">Носимая электроника</option>
+<option value="accessories">Аксессуары</option>
+<option value="clothing">Одежда и обувь</option>
+<option value="cosmetics">Косметика и парфюмерия</option>
+<option value="other">Другое</option>
+</select>
+</div>
+<div class="filter-group">
+<label for="filter-status">Статус</label>
+<select id="filter-status">
+<option value="">Все статусы</option>
+<option value="hot">Горячее</option>
+<option value="new">Новое</option>
+<option value="pinned">Закреплено</option>
+<option value="closed">Закрыто</option>
+<option value="active">Активные</option>
+</select>
+</div>
+<div class="filter-group">
+<label for="filter-sort">Сортировка</label>
+<select id="filter-sort">
+<option value="date-desc">Сначала новые</option>
+<option value="date-asc">Сначала старые</option>
+<option value="likes-desc">По лайкам</option>
+<option value="comments-desc">По комментариям</option>
+<option value="title-asc">По названию (А-Я)</option>
+</select>
+</div>
+</div>
+
+<div class="filters-actions">
+<div class="filter-tag">Найдено: <strong id="filtered-count">6</strong></div>
+<button class="btn btn-outline" id="btn-reset">Сбросить</button>
+</div>
+</div>
+
+<div class="section-title">
+<div class="st-left">Все товары</div>
+<div class="st-count" id="visible-count">6 позиций</div>
+</div>
+
+<div class="products-grid" id="products-grid">
+<!-- FORUM_TOPICS -->
+</div>
+
+<div class="empty-state" id="empty-state">
+<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+<strong>Ничего не найдено</strong>
+<div>Попробуйте изменить артикул, название или фильтры.</div>
+</div>
+
+</main>
+</div>
+
+<script>
+/* ============================================================
+   ЭЛЕМЕНТЫ
+   ============================================================ */
+const grid = document.getElementById('products-grid');
+const emptyState = document.getElementById('empty-state');
+const searchInput = document.getElementById('forum-search');
+const filterCategory = document.getElementById('filter-category');
+const filterStatus = document.getElementById('filter-status');
+const filterSort = document.getElementById('filter-sort');
+const btnReset = document.getElementById('btn-reset');
+const filteredCount = document.getElementById('filtered-count');
+const visibleCount = document.getElementById('visible-count');
+
+const allCards = Array.from(grid.querySelectorAll('.product-card'));
+
+/* ============================================================
+   УТИЛИТЫ
+   ============================================================ */
+function plural(n, one, few, many) {
+    const mod10 = n % 10, mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return one;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return few;
+    return many;
+}
+
+function applyFilters() {
+    const query = searchInput.value.trim().toLowerCase();
+    const cat = filterCategory.value;
+    const status = filterStatus.value;
+    const sort = filterSort.value;
+
+    let visible = 0;
+
+    allCards.forEach(card => {
+        const sku = (card.dataset.sku || '').toLowerCase();
+        const title = (card.dataset.title || '').toLowerCase();
+        const cardCat = card.dataset.category || '';
+        const cardStatus = card.dataset.status || '';
+
+        // Поиск: артикул ИЛИ название
+        const matchQuery = !query || sku.includes(query) || title.includes(query);
+
+        // Категория
+        const matchCategory = !cat || cardCat === cat;
+
+        // Статус
+        let matchStatus = true;
+        if (status === 'active') {
+            matchStatus = cardStatus !== 'closed';
+        } else if (status === 'pinned') {
+            matchStatus = card.dataset.pinned === '1';
+        } else if (status) {
+            matchStatus = cardStatus === status;
+        }
+
+        const show = matchQuery && matchCategory && matchStatus;
+        card.style.display = show ? '' : 'none';
+        if (show) visible++;
+    });
+
+    // Сортировка видимых карточек
+    const visibleCards = allCards.filter(c => c.style.display !== 'none');
+    visibleCards.sort((a, b) => {
+        // Закреплённые модератором темы всегда сверху
+        const pinned = (b.dataset.pinned === '1') - (a.dataset.pinned === '1');
+        if (pinned) return pinned;
+        if (sort === 'date-desc') return new Date(b.dataset.date) - new Date(a.dataset.date);
+        if (sort === 'date-asc')  return new Date(a.dataset.date) - new Date(b.dataset.date);
+        if (sort === 'likes-desc') return Number(b.dataset.likes) - Number(a.dataset.likes);
+        if (sort === 'comments-desc') return Number(b.dataset.comments) - Number(a.dataset.comments);
+        if (sort === 'title-asc') return (a.dataset.title || '').localeCompare(b.dataset.title || '', 'ru');
+        return 0;
+    });
+    visibleCards.forEach(card => grid.appendChild(card));
+
+    // Счётчики
+    filteredCount.textContent = visible;
+    visibleCount.textContent = visible + ' ' + plural(visible, 'позиция', 'позиции', 'позиций');
+
+    // Пустое состояние
+    emptyState.classList.toggle('active', visible === 0);
+}
+
+function resetFilters() {
+    searchInput.value = '';
+    filterCategory.value = '';
+    filterStatus.value = '';
+    filterSort.value = 'date-desc';
+    applyFilters();
+}
+
+/* ============================================================
+   СОБЫТИЯ
+   ============================================================ */
+let searchTimeout;
+searchInput.addEventListener('input', () => {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(applyFilters, 250);
+});
+filterCategory.addEventListener('change', applyFilters);
+filterStatus.addEventListener('change', applyFilters);
+filterSort.addEventListener('change', applyFilters);
+btnReset.addEventListener('click', resetFilters);
+
+/* ============================================================
+   ИНИЦИАЛИЗАЦИЯ
+   ============================================================ */
+applyFilters();
+</script>
+
+<script>
+(() => {
+    const menu = document.querySelector('.mobile-menu');
+    const toggle = menu.querySelector('summary');
+    document.addEventListener('click', event => {
+        if (!menu.contains(event.target) || event.target.closest('.mobile-menu a')) menu.open = false;
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && menu.open) {
+            menu.open = false;
+            toggle.focus();
+        }
+    });
+    window.matchMedia('(max-width: 900px)').addEventListener('change', () => { menu.open = false; });
+})();
+</script>
+
+</body>
+</html>

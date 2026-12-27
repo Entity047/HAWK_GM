@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Профиль - HAWK</title>
+    <style>
+        /* Общие настройки */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eef1f5;
+            color: #1c3d5a;
+            height: auto;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Верхняя навигация */
+        header {
+            background-color: #eef1f5;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid #d1d5db;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-weight: bold;
+            flex-wrap: wrap;
+        }
+
+        .logo-hawk {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 22px;
+            font-weight: 900;
+            color: #2563eb;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-family: 'Arial Black', Impact, sans-serif;
+        }
+
+        .logo-icon {
+            display: flex;
+            gap: 2px;
+            align-items: center;
+        }
+        .logo-icon span {
+            display: block;
+            width: 0;
+            height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-bottom: 10px solid #2563eb;
+        }
+        .logo-icon span:first-child { transform: rotate(-30deg); }
+        .logo-icon span:last-child { transform: rotate(30deg); }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+            margin-left: 0;
+            order: 3;
+            width: 100%;
+            overflow-x: auto;
+            white-space: nowrap;
+            padding-bottom: 5px;
+            font-size: 11px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #1c3d5a;
+            font-weight: 600;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            opacity: 1;
+            color: #2563eb;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-weight: 600;
+            color: #1c3d5a;
+            font-size: 13px;
+        }
+
+        .header-right a {
+            text-decoration: none;
+            color: #2563eb;
+            font-weight: 600;
+        }
+
+        .header-right .logout-link {
+            color: #ef4444;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        /* --- ОСНОВНОЙ МАКЕТ --- */
+        .main-layout {
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .panel {
+            background-color: #ffffff;
+            border-radius: 6px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        /* --- ЛЕВАЯ КОЛОНКА (Профиль) --- */
+        .profile-header {
+            padding: 25px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            border-bottom: 1px solid #e2e8f0;
+            position: relative;
+        }
+
+        .profile-header::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50px;
+            width: 4px;
+            height: 60px;
+            background-color: #ef4444;
+        }
+
+        .avatar-large {
+            width: 100px;
+            height: 100px;
+            background-color: #cbd5e1;
+            border-radius: 6px;
+            background-image: url('https://placehold.co/300x300/1c3d5a/white?text=Agent');
+            background-size: cover;
+            background-position: center;
+            margin-bottom: 15px;
+            border: 3px solid #e2e8f0;
+        }
+
+        .agent-name {
+            font-size: 20px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #0f172a;
+            margin-bottom: 5px;
+        }
+
+        .agent-id {
+            font-size: 11px;
+            color: #64748b;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .agent-rank {
+            font-size: 11px;
+            color: #ffffff;
+            background-color: #2563eb;
+            padding: 4px 12px;
+            border-radius: 3px;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .profile-details {
+            padding: 15px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 8px;
+        }
+
+        .detail-label {
+            color: #64748b;
+        }
+
+        .detail-value {
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .detail-value.verified {
+            color: #10b981;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .logout-btn {
+            margin: 0 20px 20px 20px;
+            display: block;
+            padding: 12px;
+            text-align: center;
+            background-color: transparent;
+            color: #ef4444;
+            border: 1px solid #fca5a5;
+            border-radius: 4px;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: #fef2f2;
+        }
+
+
+        /* --- ЦЕНТРАЛЬНАЯ КОЛОНКА --- */
+        .center-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .stats-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            border-radius: 6px;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border-top: 3px solid #2563eb;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .stat-card.verified-card {
+            border-top-color: #10b981;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            color: #64748b;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: 800;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-value .coin-icon {
+            width: 20px;
+            height: 20px;
+            fill: #2563eb;
+        }
+
+        .stat-value .shield-icon {
+            width: 20px;
+            height: 20px;
+            fill: #10b981;
+        }
+
+        /* Панели */
+        .activity-panel {
+            background: #ffffff;
+            border-radius: 6px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .section-title {
+            padding: 15px 20px;
+            font-size: 14px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #0f172a;
+            border-bottom: 1px solid #e2e8f0;
+            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: '';
+            display: block;
+            width: 4px;
+            height: 16px;
+            background-color: #ef4444;
+        }
+
+        .activity-list {
+            padding: 10px 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .activity-empty {
+            padding: 25px 5px;
+            font-size: 13px;
+            color: #94a3b8;
+            text-align: center;
+            font-style: italic;
+        }
+
+        .activity-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 15px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 13px;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-info {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .activity-name {
+            color: #0f172a;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .activity-date {
+            color: #94a3b8;
+            font-size: 11px;
+        }
+
+        .activity-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .btn-mini {
+            padding: 6px 12px;
+            font-size: 10px;
+            text-transform: uppercase;
+            font-weight: 700;
+            border-radius: 3px;
+            cursor: pointer;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-mini.dispute {
+            border-color: #fca5a5;
+            color: #ef4444;
+        }
+
+        .activity-price {
+            font-weight: 800;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 16px;
+            align-self: flex-end;
+        }
+
+        .activity-price .coin-icon {
+            width: 14px;
+            height: 14px;
+            fill: #2563eb;
+        }
+
+        /* --- ПРАВАЯ КОЛОНКА (Настройки) --- */
+        .settings-content {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .setting-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .setting-group label {
+            font-size: 10px;
+            color: #64748b;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .setting-input {
+            padding: 12px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            font-size: 16px; /* Предотвращает зум на iOS */
+            color: #1e293b;
+            outline: none;
+            background-color: #f8fafc;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .setting-input:focus {
+            border-color: #2563eb;
+            background-color: #ffffff;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-row .setting-group {
+            flex: 1;
+        }
+
+        .security-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .security-header {
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #1c3d5a;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .security-header svg {
+            width: 16px;
+            height: 16px;
+            fill: #2563eb;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            text-align: center;
+            border-radius: 4px;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 13px;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            border: none;
+            transition: background 0.2s;
+        }
+
+        .btn-primary {
+            background-color: #2563eb;
+            color: #ffffff;
+            margin-top: 5px;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: #1c3d5a;
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn-danger {
+            background-color: #ef4444;
+            color: #ffffff;
+        }
+
+        /* Плашки сообщений */
+        .profile-message {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #047857;
+            font-size: 12px;
+            padding: 10px 12px;
+            border-radius: 4px;
+            margin: 0 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .profile-error {
+            background: #fef2f2;
+            border: 1px solid #fca5a5;
+            color: #b91c1c;
+            font-size: 12px;
+            padding: 10px 12px;
+            border-radius: 4px;
+            margin: 0 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        /* Скроллбары */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* ========================================= */
+        /* АДАПТАЦИЯ ДЛЯ ПК (возврат)                */
+        /* ========================================= */
+        @media (min-width: 1101px) {
+            body {
+                height: 100vh;
+                overflow: hidden;
+            }
+            header {
+                padding: 15px 40px;
+                flex-wrap: nowrap;
+            }
+            .nav-links {
+                order: 0;
+                width: auto;
+                margin-left: 20px;
+                font-size: 14px;
+                overflow: visible;
+            }
+            .main-layout {
+                flex-direction: row;
+                padding: 30px 40px;
+                gap: 20px;
+                max-width: 1600px;
+                margin: 0 auto;
+                height: calc(100vh - 70px);
+                overflow: hidden;
+            }
+            .profile-panel {
+                flex: 1;
+                min-width: 300px;
+                overflow-y: auto;
+            }
+            .profile-header {
+                padding: 30px;
+            }
+            .avatar-large {
+                width: 120px;
+                height: 120px;
+            }
+            .agent-name { font-size: 22px; }
+            .agent-id { font-size: 12px; }
+            .agent-rank { font-size: 12px; }
+            .profile-details { padding: 20px 30px; gap: 15px; }
+            .center-panel {
+                flex: 1.5;
+                gap: 20px;
+                overflow-y: auto;
+            }
+            .stats-grid {
+                flex-direction: row;
+                gap: 20px;
+            }
+            .stat-card { padding: 20px; }
+            .stat-value { font-size: 24px; }
+            .activity-panel {
+                flex: 1;
+                overflow: hidden;
+            }
+            .activity-list { overflow-y: auto; }
+            .activity-item {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                padding: 15px 0;
+            }
+            .activity-price {
+                align-self: center;
+            }
+            .settings-panel {
+                flex: 1.2;
+                min-width: 320px;
+                overflow-y: auto;
+            }
+            .settings-content { padding: 25px; gap: 15px; }
+            .setting-input {
+                padding: 10px;
+                font-size: 13px;
+            }
+            .btn { padding: 12px; font-size: 12px; }
+            .profile-message, .profile-error {
+                margin: 0 25px;
+            }
+        }
+    
+/* HAWK: responsive layout and touch controls */
+html { -webkit-text-size-adjust: 100%; }
+.mobile-menu { display: none; }
+.users-table-scroll { max-width: 100%; overflow-x: auto; }
+.mobile-menu :focus-visible, .users-table-scroll:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+}
+
+@media (min-width: 901px) and (max-width: 1100px) {
+    header { padding-inline: 20px; }
+    header .header-left, header .header-right { gap: 12px; }
+    header .nav-links { margin-left: 0; gap: 14px; }
+}
+
+@media (max-width: 900px) {
+    body { height: auto; min-height: 100svh; overflow: visible; overflow-wrap: anywhere; }
+    header {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: #eef1f5;
+        min-height: 64px;
+        gap: 8px;
+        padding: max(9px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 9px max(14px, env(safe-area-inset-left));
+        font-size: 11px;
+        letter-spacing: .4px;
+    }
+    header .logo-hawk { font-size: 20px; gap: 6px; }
+    header .header-left { min-width: 0; gap: 0; }
+    header .header-right { gap: 8px; }
+    header .nav-links, header .header-balance, header .admin-badge,
+    .header-mobile-extra, .header-divider { display: none; }
+    header .header-right > a[href="/profile"] { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 4px; }
+    .mobile-menu { display: block; }
+    .mobile-menu summary {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 44px;
+        min-width: 44px;
+        padding-inline: 9px;
+        list-style: none;
+        cursor: pointer;
+        color: #1c3d5a;
+        background: #fff;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font-weight: 700;
+    }
+    .mobile-menu summary::-webkit-details-marker { display: none; }
+    .mobile-menu summary svg { width: 18px; height: 18px; }
+    .mobile-menu[open] summary { color: #2563eb; border-color: #2563eb; }
+    .mobile-menu nav {
+        position: absolute;
+        inset: 100% 0 auto;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        max-height: 65dvh;
+        overflow: auto;
+        padding: 12px max(14px, env(safe-area-inset-right)) 14px max(14px, env(safe-area-inset-left));
+        background: #eef1f5;
+        border-bottom: 1px solid #d1d5db;
+        box-shadow: 0 10px 22px #0f172a22;
+    }
+    .mobile-menu:not([open]) nav { display: none; }
+    .mobile-menu nav a {
+        display: flex;
+        align-items: center;
+        min-height: 46px;
+        padding: 8px 12px;
+        background: #fff;
+        border-radius: 8px;
+        text-decoration: none;
+        color: #1c3d5a;
+        font-size: 12px;
+    }
+    .mobile-menu nav a.active { color: #1d4ed8; background: #dbeafe; }
+
+    .main-layout {
+        flex-direction: column;
+        gap: 16px;
+        padding: 16px max(12px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+        overflow: visible;
+        min-width: 0;
+    }
+    .main-layout > * { min-width: 0; max-width: 100%; }
+    .sidebar { width: 100%; }
+    .sidebar::before { display: none; }
+    .sidebar h1 { text-transform: none; letter-spacing: .2px; line-height: 1.2; margin-bottom: 10px; font-size: clamp(22px, 5.5vw, 28px); }
+    .sidebar p { text-align: left; font-size: 14px; }
+    .sidebar-intro p:last-child { margin-bottom: 0; }
+    .split-sidebar .sidebar { display: contents; }
+    .split-sidebar .sidebar-intro { order: -1; }
+    .split-sidebar .sidebar-help { order: 2; }
+    .sidebar-help .info-block p, .sidebar-help .contact-card p { font-size: 13px; margin-bottom: 0; }
+    .panel-card, .checkout-section, .support-form, .summary-card { padding: 18px 14px; border-radius: 10px; }
+    .panel-title, .form-title { font-size: 20px; line-height: 1.25; letter-spacing: .3px; }
+    .input-group, .filter-group { min-width: 0; }
+    input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea { font-size: 16px !important; max-width: 100%; min-height: 44px; }
+    button, .btn, .action-btn, .btn-action { min-height: 44px; touch-action: manipulation; }
+    .filters, .filters-actions, .product-footer { gap: 8px; }
+    .modal-overlay { padding: 12px; }
+    .modal-content { max-height: calc(100dvh - 32px); overflow: auto; overscroll-behavior: contain; }
+    .modal-header, .modal-body, .modal-footer { padding: 14px; }
+    .modal-footer, .modal-header, .bid-actions { flex-wrap: wrap; }
+    .notice { max-width: calc(100vw - 24px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mobile-menu *, .step-panel.active, .lot-timer, .live-dot { animation: none !important; transition: none !important; }
+}
+
+/* Визуальные параметры общих элементов HAWK. */
+:root {
+    --hawk-surface: #fff;
+    --hawk-page: #eef1f5;
+    --hawk-ink: #0f172a;
+    --hawk-muted: #475569;
+    --hawk-blue: #2563eb;
+    --hawk-blue-light: #eff6ff;
+    --hawk-line: #d1d5db;
+    --hawk-red: #ef4444;
+    --hawk-radius: 10px;
+    --hawk-shadow: 0 4px 14px rgb(15 23 42 / 7%);
+}
+body { background-color: var(--hawk-page); }
+body > header { background: var(--hawk-page); border-bottom: 1px solid var(--hawk-line); }
+:where(a, button, summary):focus-visible {
+    outline: 2px solid var(--hawk-blue);
+    outline-offset: 3px;
+}
+:where(.panel-card, .login-card, .panel, .activity-panel, .stat-card) {
+    background-color: var(--hawk-surface);
+}
+@media (max-width: 900px) {
+    .main-layout { max-width: 760px; margin-inline: auto; }
+    .panel-card, .login-card, .panel, .activity-panel, .stat-card, .balance-card {
+        border-radius: var(--hawk-radius);
+        box-shadow: var(--hawk-shadow);
+    }
+    .sidebar h1, .panel-title, .login-title { color: var(--hawk-ink); }
+    .panel-title, .login-title { text-transform: none; }
+    .panel-sub, .login-sub { color: var(--hawk-muted); line-height: 1.5; }
+    .sidebar-help .info-block { border-radius: 8px; }
+    .header-right .header-account-link { min-height: 44px; display: inline-flex; align-items: center; padding-inline: 4px; }
+    .mobile-menu summary { font-size: 11px; }
+}
+
+.profile-header { background: linear-gradient(120deg, #0f172a, #1e293b); }
+.profile-header .agent-name, .profile-header .agent-id { overflow-wrap: anywhere; }
+.profile-header .agent-name { color: #fff; }
+.profile-header .agent-id { color: #cbd5e1; }
+.detail-row { gap: 10px; }
+.detail-value, .activity-name { overflow-wrap: anywhere; min-width: 0; }
+.profile-navigation { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 14px 0; }
+.profile-navigation a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--hawk-blue-light);
+    color: #1d4ed8;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+.profile-navigation a:hover { background: #dbeafe; }
+@media (min-width: 901px) and (max-width: 1100px) {
+    body > header, header .header-left { flex-wrap: nowrap; }
+    header .nav-links { width: auto; order: 0; font-size: 13px; padding-bottom: 0; }
+}
+@media (max-width: 1100px) {
+    .main-layout { max-width: 760px; margin-inline: auto; }
+    .panel, .activity-panel, .stat-card { border-radius: var(--hawk-radius); box-shadow: var(--hawk-shadow); }
+    .center-panel, .stats-grid { gap: 12px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr)); }
+    .stat-value { overflow-wrap: anywhere; flex-wrap: wrap; }
+    .stat-card { padding: 12px; }
+    .activity-panel, .settings-content { padding: 14px; }
+    .settings-panel > .section-title { margin: 16px 14px 0; }
+    .activity-actions { flex-wrap: wrap; }
+    .btn-mini { display: inline-flex; align-items: center; min-height: 44px; border-radius: 8px; }
+    .setting-input { min-width: 0; min-height: 46px; border-radius: 8px; font-size: 16px; }
+    .security-box { border-radius: 8px; }
+    .settings-content .btn, .logout-btn { min-height: 46px; border-radius: 8px; }
+    #profile-cart, #profile-settings { scroll-margin-top: calc(76px + env(safe-area-inset-top)); }
+}
+@media (max-width: 420px) {
+    .settings-content .input-row { flex-direction: column; }
+}
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <div class="logo-hawk">
+                <div class="logo-icon"><span></span><span></span></div>
+                HAWK
+            </div>
+            <div class="nav-links">
+                <a href="/about_us">О НАС</a>
+                <a href="/forum">ФОРУМ</a>
+                <a href="/marketplace">МАГАЗИН</a>
+                <a href="/auction">АУКЦИОН</a>
+                <a href="/topup">ПОПОЛНЕНИЕ</a>
+                <a href="/support">ПОДДЕРЖКА</a>
+            </div>
+        </div>
+        <div class="header-right">
+            <a href="/profile" class="active" style="color:#2563eb;">ПРОФИЛЬ</a>
+            <a href="/logout" class="logout-link header-mobile-extra">ВЫЙТИ</a>
+        <details class="mobile-menu"><summary aria-label="Меню сайта"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Меню</summary><nav aria-label="Мобильная навигация">
+                <a href="/about_us">О НАС</a>
+                <a href="/forum">ФОРУМ</a>
+                <a href="/marketplace">МАГАЗИН</a>
+                <a href="/auction">АУКЦИОН</a>
+                <a href="/topup">ПОПОЛНЕНИЕ</a>
+                <a href="/support">ПОДДЕРЖКА</a>
+            <a href="/logout">ВЫЙТИ</a>
+</nav></details>
+</div>
+    </header>
+
+    <div class="main-layout">
+        
+        <!-- ЛЕВАЯ КОЛОНКА -->
+        <aside class="panel profile-panel">
+            <div class="profile-header">
+                <!-- AVATAR -->
+                <div class="agent-name"><!-- DISPLAY_NAME --></div>
+                <div class="agent-id">ЛОГИН: <!-- USERNAME --></div>
+                <div class="agent-rank"><!-- VERIFIED --></div>
+            </div>
+            
+            <nav class="profile-navigation" aria-label="Разделы профиля">
+                <a href="#profile-cart">Корзина</a>
+                <a href="#profile-settings">Настройки</a>
+            </nav>
+            <div class="profile-details">
+                <div class="detail-row">
+                    <span class="detail-label">Имя:</span>
+                    <span class="detail-value"><!-- FIRST_NAME --></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Фамилия:</span>
+                    <span class="detail-value"><!-- LAST_NAME --></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Почта:</span>
+                    <span class="detail-value"><!-- EMAIL --></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Телефон:</span>
+                    <span class="detail-value"><!-- PHONE --></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Статус:</span>
+                    <span class="detail-value"><!-- ACCOUNT_TYPE --></span>
+                </div>
+                <div class="detail-row" style="border: none;">
+                    <span class="detail-label">Дата регистрации:</span>
+                    <span class="detail-value"><!-- CREATED_AT --></span>
+                </div>
+            </div>
+
+            <!-- AVATAR_FORM -->
+
+            <!-- PICKUP_QR -->
+
+            <a href="/logout" class="logout-btn">Выйти из аккаунта</a>
+        </aside>
+
+        <!-- ЦЕНТРАЛЬНАЯ КОЛОНКА -->
+        <div class="center-panel">
+            
+            <!-- MESSAGE -->
+            <!-- ERROR -->
+
+            <div class="stats-grid">
+                <div class="stat-card verified-card">
+                    <div class="stat-label">Статус аккаунта</div>
+                    <div class="stat-value">
+                        <svg class="shield-icon" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+                        <!-- VERIFIED -->
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Баланс</div>
+                    <div class="stat-value">
+                        <svg class="coin-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.31-8.86c-1.77-.45-2.34-.94-2.34-1.67 0-.84.79-1.43 2.1-1.43 1.38 0 1.9.66 1.94 1.64h1.71c-.05-1.34-.87-2.57-2.49-2.97V5H10.9v1.69c-1.51.32-2.72 1.3-2.72 2.81 0 1.79 1.49 2.69 3.66 3.21 1.95.46 2.34 1.15 2.34 1.87 0 .53-.39 1.39-2.1 1.39-1.6 0-2.23-.72-2.32-1.64H8.04c.1 1.7 1.36 2.66 2.86 2.97V19h2.34v-1.67c1.52-.29 2.72-1.16 2.73-2.77-.01-2.2-1.9-2.96-3.66-3.42z"/></svg>
+                        <!-- BALANCE -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="activity-panel" id="profile-cart">
+                <div class="section-title">Корзина</div>
+                <div class="activity-list">
+                    <!-- CART_ITEMS -->
+                </div>
+            </div>
+
+            <div class="activity-panel">
+                <div class="section-title">Последние операции</div>
+                <div class="activity-list">
+                    <!-- ORDERS -->
+                </div>
+            </div>
+
+            <div class="activity-panel" id="profile-auction">
+                <div class="section-title">Аукцион · мои лоты</div>
+                <div class="activity-list">
+                    <!-- AUCTION_LOTS -->
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ПРАВАЯ КОЛОНКА -->
+        <aside class="panel settings-panel" id="profile-settings">
+            <div class="section-title">Настройки профиля</div>
+            
+            <div class="settings-content">
+                <!-- Форма настроек -->
+                <form method="POST" action="/profile/settings" style="display:flex; flex-direction:column; gap:15px;">
+                    <div class="input-row">
+                        <div class="setting-group">
+                            <label for="setting-first-name">Имя</label>
+                            <input type="text" id="setting-first-name" autocomplete="given-name" name="first_name" class="setting-input" value="<!-- FIRST_NAME -->">
+                        </div>
+                        <div class="setting-group">
+                            <label for="setting-last-name">Фамилия</label>
+                            <input type="text" id="setting-last-name" autocomplete="family-name" name="last_name" class="setting-input" value="<!-- LAST_NAME -->">
+                        </div>
+                    </div>
+
+                    <div class="setting-group">
+                        <label for="setting-display-name">Отображаемое имя (Никнейм)</label>
+                        <input type="text" id="setting-display-name" autocomplete="nickname" name="display_name" class="setting-input" value="<!-- DISPLAY_NAME -->" required>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <label for="setting-email">Почта</label>
+                        <input type="email" id="setting-email" autocomplete="email" name="email" class="setting-input" value="<!-- EMAIL -->">
+                    </div>
+
+                    <div class="setting-group">
+                        <label for="setting-phone">Контактный телефон</label>
+                        <input type="tel" id="setting-phone" autocomplete="tel" name="phone" class="setting-input" value="<!-- PHONE -->">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                </form>
+
+                <!-- UPGRADE_SECTION -->
+
+                <!-- Смена пароля -->
+                <div class="security-box">
+                    <div class="security-header">
+                        <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+                        Смена пароля
+                    </div>
+
+                    <form method="POST" action="/profile/password" style="display:flex; flex-direction:column; gap:10px;">
+                        <div class="setting-group">
+                            <label for="setting-current-password">Текущий пароль</label>
+                            <input type="password" id="setting-current-password" autocomplete="current-password" name="current_password" class="setting-input" placeholder="Введите текущий пароль" required>
+                        </div>
+                        <div class="setting-group">
+                            <label for="setting-new-password">Новый пароль</label>
+                            <input type="password" id="setting-new-password" autocomplete="new-password" name="new_password" class="setting-input" placeholder="Введите новый пароль" required>
+                        </div>
+                        <div class="setting-group">
+                            <label for="setting-confirm-password">Подтверждение нового пароля</label>
+                            <input type="password" id="setting-confirm-password" autocomplete="new-password" name="confirm_password" class="setting-input" placeholder="Повторите новый пароль" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-outline">Обновить пароль</button>
+                    </form>
+                </div>
+
+                <!-- Удаление аккаунта -->
+                <div class="security-box" style="border-color: #fca5a5; background: #fef2f2;">
+                    <div class="security-header" style="color: #b91c1c;">
+                        <svg viewBox="0 0 24 24" fill="#b91c1c"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+                        Опасная зона
+                    </div>
+
+                    <form method="POST" action="/profile/delete" style="display:flex; flex-direction:column; gap:10px; margin-top: 5px;">
+                        <div class="setting-group">
+                            <label for="setting-delete-confirm-password" style="color: #7f1d1d;">Подтвердите пароль</label>
+                            <input type="password" id="setting-delete-confirm-password" autocomplete="current-password" name="confirm_password" class="setting-input" placeholder="Введите текущий пароль" style="border-color: #fca5a5;" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-danger" style="margin-top: 5px;">Удалить аккаунт</button>
+                    </form>
+                </div>
+
+            </div>
+        </aside>
+
+    </div>
+
+<script>
+(() => {
+    const menu = document.querySelector('.mobile-menu');
+    const toggle = menu.querySelector('summary');
+    document.addEventListener('click', event => {
+        if (!menu.contains(event.target) || event.target.closest('.mobile-menu a')) menu.open = false;
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && menu.open) {
+            menu.open = false;
+            toggle.focus();
+        }
+    });
+    window.matchMedia('(max-width: 900px)').addEventListener('change', () => { menu.open = false; });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><!-- TITLE --> - HAWK</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #eef1f5; color: #1c3d5a;
+    height: 100vh; overflow: hidden;
+    display: flex; flex-direction: column;
+}
+
+/* Верхняя навигация */
+header {
+    background-color: #eef1f5; padding: 15px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 14px; text-transform: uppercase; letter-spacing: 1px;
+    border-bottom: 1px solid #d1d5db; flex-shrink: 0; z-index: 10;
+}
+.header-left { display: flex; align-items: center; gap: 20px; font-weight: bold; }
+.logo-hawk {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 22px; font-weight: 900; color: #2563eb;
+    letter-spacing: 2px; text-transform: uppercase;
+    font-family: 'Arial Black', Impact, sans-serif;
+}
+.logo-icon { display: flex; gap: 2px; align-items: center; }
+.logo-icon span {
+    display: block; width: 0; height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-bottom: 10px solid #2563eb;
+}
+.logo-icon span:first-child { transform: rotate(-30deg); }
+.logo-icon span:last-child { transform: rotate(30deg); }
+.nav-links { display: flex; gap: 30px; margin-left: 20px; }
+.nav-links a {
+    text-decoration: none; color: #1c3d5a;
+    font-weight: 600; opacity: 0.6; transition: opacity 0.2s;
+}
+.nav-links a:hover, .nav-links a.active { opacity: 1; color: #2563eb; }
+.header-right { display: flex; align-items: center; gap: 20px; font-weight: 600; color: #1c3d5a; }
+
+/* Основной макет */
+.main-layout {
+    display: flex; flex: 1; overflow: hidden;
+    padding: 20px 40px; gap: 20px;
+}
+
+/* ===== ЛЕВАЯ ПАНЕЛЬ (Товар) ===== */
+.article-panel {
+    flex: 1.2; background-color: #ffffff;
+    border-radius: 6px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    display: flex; flex-direction: column;
+    overflow: hidden; position: relative;
+}
+.red-line-decor {
+    position: absolute; left: 0; top: 250px;
+    width: 4px; height: 80px; background-color: #ef4444;
+    z-index: 2;
+}
+.article-scroll-area { padding: 30px; overflow-y: auto; flex: 1; }
+
+/* Артикул + статус */
+.item-meta-row {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 20px; flex-wrap: wrap;
+}
+.item-sku {
+    font-family: monospace; font-size: 12px; font-weight: 700;
+    color: #64748b; letter-spacing: 0.5px;
+    background: #f8fafc; border: 1px solid #e2e8f0;
+    padding: 4px 10px; border-radius: 3px;
+}
+.item-tag {
+    font-size: 10px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.5px; padding: 4px 10px; border-radius: 3px;
+    color: #fff;
+}
+.item-tag.hot { background: #ef4444; box-shadow: 0 2px 6px rgba(239,68,68,0.3); }
+.item-tag.new { background: #10b981; box-shadow: 0 2px 6px rgba(16,185,129,0.3); }
+.item-tag.closed { background: #94a3b8; }
+
+/* Блок автора */
+.author-block {
+    display: flex; gap: 15px; margin-bottom: 25px; align-items: center;
+}
+.author-avatar {
+    width: 70px; height: 70px; background-color: #cbd5e1;
+    border-radius: 4px;
+    background-image: url('https://placehold.co/150x150/334155/white?text=Doc');
+    background-size: cover; background-position: center;
+}
+.author-info { display: flex; flex-direction: column; gap: 5px; }
+.author-name {
+    font-size: 18px; font-weight: 800;
+    text-transform: uppercase; color: #0f172a;
+}
+.author-role-line1 { font-size: 13px; color: #475569; }
+.author-role-line2 {
+    font-size: 11px; color: #ffffff;
+    background-color: #2563eb; padding: 2px 8px;
+    border-radius: 3px; align-self: flex-start;
+    text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;
+}
+.author-actions {
+    margin-left: auto; display: flex; gap: 10px;
+    color: #94a3b8; font-size: 12px; font-weight: bold;
+    text-transform: uppercase;
+}
+
+/* Заголовок товара */
+.article-title {
+    font-size: 22px; font-weight: 800; color: #0f172a;
+    margin-bottom: 20px; line-height: 1.3;
+}
+
+/* Галерея изображений */
+.item-gallery {
+    display: grid; grid-template-columns: 1fr;
+    gap: 10px; margin-bottom: 24px;
+}
+.item-gallery-main {
+    width: 100%; aspect-ratio: 16/10;
+    background: #f1f5f9;
+    background-image: url('https://placehold.co/1200x750/334155/white?text=GPU+Quantum');
+    background-size: cover; background-position: center;
+    border-radius: 6px; border: 1px solid #e2e8f0;
+    position: relative; overflow: hidden;
+}
+.item-gallery-thumbs {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+.item-thumb {
+    aspect-ratio: 1/1; border-radius: 4px;
+    background-size: cover; background-position: center;
+    border: 2px solid #e2e8f0; cursor: pointer;
+    transition: border-color 0.2s; background-color: #f1f5f9;
+}
+.item-thumb:hover, .item-thumb.active { border-color: #2563eb; }
+.item-thumb.t1 { background-image: url('https://placehold.co/300x300/334155/white?text=1'); }
+.item-thumb.t2 { background-image: url('https://placehold.co/300x300/475569/white?text=2'); }
+.item-thumb.t3 { background-image: url('https://placehold.co/300x300/64748b/white?text=3'); }
+.item-thumb.t4 { background-image: url('https://placehold.co/300x300/1e293b/white?text=4'); }
+
+/* Цена */
+.price-block {
+    background: #f8fafc; border: 1px solid #e2e8f0;
+    border-radius: 6px; padding: 20px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 20px; flex-wrap: wrap; margin-bottom: 24px;
+}
+.price-current {
+    font-size: 34px; font-weight: 900; color: #0f172a;
+    font-family: 'Arial Black', Impact, sans-serif;
+    display: flex; align-items: baseline; gap: 6px;
+}
+.price-current small { font-size: 18px; color: #2563eb; font-weight: 800; }
+.price-old {
+    font-size: 16px; color: #94a3b8; text-decoration: line-through;
+    font-weight: 600; margin-left: 10px;
+}
+.price-badge {
+    background: #ef4444; color: #fff; font-size: 11px; font-weight: 800;
+    padding: 4px 10px; border-radius: 3px; text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.price-actions { display: flex; gap: 10px; }
+.btn {
+    padding: 12px 22px; font-size: 12px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 1px;
+    border-radius: 4px; cursor: pointer; border: none;
+    transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px;
+    text-decoration: none;
+}
+.btn-primary { background: #2563eb; color: #fff; }
+.btn-primary:hover { background: #1d4ed8; }
+.btn-outline { background: transparent; color: #475569; border: 1px solid #cbd5e1; }
+.btn-outline:hover { background: #f1f5f9; border-color: #94a3b8; }
+.btn-cart { background: #10b981; color: #fff; }
+.btn-cart:hover { background: #059669; }
+
+/* Характеристики */
+.specs-section { margin-bottom: 24px; }
+.section-title {
+    font-size: 13px; font-weight: 800; text-transform: uppercase;
+    color: #1c3d5a; letter-spacing: 1px; margin-bottom: 12px;
+    padding-bottom: 8px; border-bottom: 1px solid #e2e8f0;
+    display: flex; align-items: center; gap: 8px;
+}
+.section-title::before {
+    content: ''; width: 3px; height: 14px;
+    background: #ef4444; border-radius: 1px;
+}
+.specs-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0 30px;
+}
+.spec-row {
+    display: flex; justify-content: space-between;
+    padding: 10px 0; border-bottom: 1px dashed #e2e8f0;
+    font-size: 13px; gap: 16px;
+}
+.spec-row .spec-label { color: #64748b; flex-shrink: 0; }
+.spec-row .spec-value {
+    color: #0f172a; font-weight: 700; text-align: right;
+    word-break: break-word;
+}
+
+/* Текст товара */
+.article-content {
+    font-size: 14px; line-height: 1.6; color: #334155;
+    margin-bottom: 10px;
+}
+.article-content p { margin-bottom: 15px; }
+.article-content ul { margin: 0 0 15px 20px; }
+.article-content li { margin-bottom: 6px; }
+
+/* Футер */
+.article-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 15px 30px; background-color: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    border-bottom-left-radius: 6px; border-bottom-right-radius: 6px;
+    flex-wrap: wrap; gap: 12px;
+}
+.footer-date {
+    font-size: 12px; color: #64748b; font-weight: 600;
+    letter-spacing: 0.5px;
+}
+.footer-actions { display: flex; gap: 20px; }
+.action-btn {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; color: #64748b; font-weight: bold;
+    cursor: pointer; transition: color 0.2s;
+}
+.action-btn:hover { color: #2563eb; }
+.icon-svg { width: 18px; height: 18px; fill: currentColor; }
+
+/* ===== ПРАВАЯ ПАНЕЛЬ (Комментарии) ===== */
+.comments-panel {
+    flex: 1; background-color: #ffffff;
+    border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    display: flex; flex-direction: column; overflow: hidden;
+}
+.comments-header {
+    padding: 20px 25px; font-size: 16px;
+    font-weight: 800; text-transform: uppercase; color: #0f172a;
+    border-bottom: 1px solid #e2e8f0; background: #f8fafc;
+    display: flex; align-items: center; justify-content: space-between;
+}
+.comments-header .comments-count {
+    font-size: 11px; font-weight: 700; color: #64748b;
+    background: #eef1f5; padding: 3px 9px; border-radius: 10px;
+    letter-spacing: 0.5px;
+}
+.comments-list {
+    flex: 1; overflow-y: auto; padding: 20px 25px;
+    display: flex; flex-direction: column; gap: 20px;
+}
+.comment-item { display: flex; gap: 15px; }
+.comment-avatar {
+    width: 40px; height: 40px; border-radius: 4px;
+    background-color: #cbd5e1; flex-shrink: 0;
+    background-size: cover; background-position: center;
+}
+.avatar-hr { background-image: url('https://placehold.co/80x80/64748b/white?text=HR'); }
+.avatar-sec { background-image: url('https://placehold.co/80x80/475569/white?text=Sec'); }
+.avatar-ins { background-image: url('https://placehold.co/80x80/334155/white?text=Insp'); }
+.avatar-me { background-image: url('https://placehold.co/80x80/94a3b8/white?text=Me'); }
+.comment-content { flex: 1; }
+.comment-top {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 5px; flex-wrap: wrap;
+}
+.comment-author {
+    font-size: 13px; font-weight: 800; color: #0f172a;
+    text-transform: uppercase;
+}
+.comment-role { font-size: 11px; color: #64748b; }
+.comment-tag {
+    font-size: 10px; background-color: #2563eb; color: white;
+    padding: 2px 6px; border-radius: 2px;
+    text-transform: uppercase; font-weight: 600;
+}
+.comment-text {
+    font-size: 14px; line-height: 1.5; color: #334155;
+    margin-bottom: 8px;
+}
+.comment-date { font-size: 11px; color: #94a3b8; }
+
+/* Блок ответа */
+.reply-box {
+    padding: 15px 25px; background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    display: flex; gap: 15px; align-items: center;
+}
+.reply-avatar {
+    width: 40px; height: 40px; border-radius: 4px;
+    background-color: #cbd5e1; flex-shrink: 0;
+    background-image: url('https://placehold.co/80x80/94a3b8/white?text=Me');
+    background-size: cover;
+}
+.reply-input {
+    flex: 1; border: 1px solid #cbd5e1;
+    padding: 10px 15px; border-radius: 4px;
+    font-size: 14px; outline: none;
+    transition: border-color 0.2s; background: #ffffff;
+    font-family: inherit;
+}
+.reply-input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+}
+
+/* Скроллбары */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* Адаптив */
+@media (max-width: 900px) {
+    body { height: auto; overflow: auto; }
+    header { padding: 12px 20px; flex-wrap: wrap; gap: 10px; }
+    .nav-links { display: none; }
+    .main-layout { flex-direction: column; padding: 15px 20px; overflow: visible; }
+    .article-panel, .comments-panel { flex: none; }
+    .article-scroll-area { overflow: visible; padding: 20px; }
+    .article-footer { padding: 15px 20px; }
+    .specs-grid { grid-template-columns: 1fr; }
+    .item-gallery-thumbs { grid-template-columns: repeat(4, 1fr); }
+    .price-current { font-size: 26px; }
+    .price-actions { width: 100%; flex-direction: column; }
+    .price-actions .btn { justify-content: center; }
+    .comments-list { max-height: none; }
+    .red-line-decor { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="header-left">
+<div class="logo-hawk">
+<div class="logo-icon"><span></span><span></span></div>
+HAWK
+</div>
+<div class="nav-links">
+<a href="/about_us">О НАС</a>
+<a href="/forum">ФОРУМ</a>
+<a href="/marketplace" class="active">МАГАЗИН</a>
+<a href="/auction">АУКЦИОН</a>
+<a href="/topup">ПОПОЛНЕНИЕ</a>
+<a href="/support">ПОДДЕРЖКА</a>
+</div>
+</div>
+<div class="header-right">
+<a href="/marketplace" style="color:#2563eb;text-decoration:none;">← В МАГАЗИН</a>
+<span style="color:#94a3b8;">|</span>
+<a href="/profile" style="color:#2563eb;text-decoration:none;">ПРОФИЛЬ</a>
+</div>
+</header>
+
+<div class="main-layout">
+
+<!-- PRODUCT_PAGE -->
+
+</body>
+</html>

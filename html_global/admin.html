@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Админ-панель - HAWK</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#eef1f5;color:#1c3d5a;min-height:100vh;display:flex;flex-direction:column}
+
+header{background:#eef1f5;padding:15px 40px;display:flex;align-items:center;justify-content:space-between;font-size:14px;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid #d1d5db;flex-shrink:0;position:sticky;top:0;z-index:20}
+.header-left{display:flex;align-items:center;gap:20px;font-weight:bold}
+.logo-hawk{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:900;color:#2563eb;letter-spacing:2px;text-transform:uppercase;font-family:'Arial Black',Impact,sans-serif}
+.logo-icon{display:flex;gap:2px;align-items:center}
+.logo-icon span{display:block;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:10px solid #2563eb}
+.logo-icon span:first-child{transform:rotate(-30deg)}
+.logo-icon span:last-child{transform:rotate(30deg)}
+.nav-links{display:flex;gap:30px;margin-left:20px}
+.nav-links a{text-decoration:none;color:#1c3d5a;font-weight:600;opacity:.6;transition:opacity .2s}
+.nav-links a:hover,.nav-links a.active{opacity:1;color:#2563eb}
+.header-right{display:flex;align-items:center;gap:20px;font-weight:600}
+.header-right a{text-decoration:none;color:#2563eb;font-weight:600}
+.header-right .logout-link{color:#ef4444;font-size:12px;letter-spacing:.5px}
+.admin-badge{background:#ef4444;color:#fff;padding:4px 10px;border-radius:3px;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;box-shadow:0 0 0 3px rgba(239,68,68,.15)}
+
+.main-layout{display:flex;flex:1;padding:30px 40px 60px;gap:40px;max-width:1400px;margin:0 auto;width:100%}
+
+.sidebar{width:320px;flex-shrink:0;position:relative}
+.sidebar::before{content:'';position:absolute;left:-20px;top:0;width:4px;height:80px;background:#ef4444}
+.sidebar h1{font-size:22px;margin-bottom:20px;text-transform:uppercase;color:#0f172a;letter-spacing:1px;font-weight:900}
+.sidebar p{font-size:13px;line-height:1.6;margin-bottom:14px;color:#475569;text-align:justify}
+
+.info-block{background:#fff;border-radius:6px;padding:16px;margin-bottom:12px;border-left:3px solid #2563eb;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+.info-block h4{font-size:11px;font-weight:800;text-transform:uppercase;color:#0f172a;margin-bottom:5px;letter-spacing:.5px;display:flex;align-items:center;gap:6px}
+.info-block h4 .dot{width:6px;height:6px;background:#2563eb;border-radius:50%}
+.info-block p{font-size:12px;color:#64748b;margin:0;line-height:1.5;text-align:left}
+
+.admin-main{flex:1;min-width:0}
+.panel-card{background:#fff;border-radius:6px;padding:30px;box-shadow:0 4px 14px rgba(0,0,0,.06);position:relative;overflow:hidden;margin-bottom:20px}
+.panel-card::before{content:'';display:block;height:4px;background:#ef4444;position:absolute;top:0;left:0;right:0}
+.panel-title{font-size:20px;font-weight:900;text-transform:uppercase;color:#0f172a;letter-spacing:1px;margin-bottom:6px}
+.panel-sub{font-size:12px;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:25px}
+
+.search-row{display:flex;gap:10px;margin-bottom:20px}
+.search-input-wrap{position:relative;flex:1}
+.search-input-wrap svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:#94a3b8;pointer-events:none}
+.search-input{width:100%;padding:14px 14px 14px 44px;border:2px solid #cbd5e1;border-radius:6px;font-size:15px;color:#0f172a;background:#f8fafc;outline:none;transition:border-color .2s,background .2s;font-family:inherit;font-weight:600}
+.search-input:focus{border-color:#2563eb;background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.search-input::placeholder{color:#94a3b8;font-weight:400}
+.search-btn{background:#2563eb;color:#fff;border:none;padding:0 28px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;border-radius:6px;cursor:pointer;transition:background .2s;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.search-btn:hover{background:#1d4ed8}
+.search-btn svg{width:16px;height:16px;fill:currentColor}
+
+/* Результат поиска */
+.user-result{display:none;margin-top:20px;animation:fadeIn .3s ease}
+.user-result.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.user-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:24px;display:flex;gap:24px;align-items:flex-start;margin-bottom:20px}
+.user-avatar{width:80px;height:80px;border-radius:8px;background:#cbd5e1;background-image:url('https://placehold.co/200x200/1c3d5a/white?text=User');background-size:cover;background-position:center;flex-shrink:0;border:3px solid #e2e8f0}
+.user-info{flex:1;min-width:0}
+.user-name{font-size:20px;font-weight:900;text-transform:uppercase;color:#0f172a;margin-bottom:4px}
+.user-id{font-size:12px;color:#64748b;letter-spacing:.5px;margin-bottom:12px;font-family:monospace}
+.user-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;font-size:13px}
+.user-meta-row{display:flex;justify-content:space-between;padding-bottom:6px;border-bottom:1px dashed #e2e8f0}
+.user-meta-row .label{color:#64748b}
+.user-meta-row .value{font-weight:700;color:#0f172a;text-align:right}
+
+/* Роль */
+.role-section{margin-top:20px}
+.role-label{font-size:11px;color:#64748b;text-transform:uppercase;font-weight:700;letter-spacing:.5px;margin-bottom:10px;display:block}
+.role-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.role-card{background:#fff;border:2px solid #e2e8f0;border-radius:6px;padding:14px 10px;cursor:pointer;text-align:center;transition:all .2s;position:relative}
+.role-card:hover{border-color:#94a3b8;transform:translateY(-1px)}
+.role-card.selected{border-color:#2563eb;background:#eff6ff;box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.role-card.selected::after{content:'✓';position:absolute;top:6px;right:8px;width:18px;height:18px;background:#2563eb;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800}
+.role-icon{width:36px;height:36px;margin:0 auto 8px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
+.role-name{font-size:12px;font-weight:800;text-transform:uppercase;color:#0f172a;letter-spacing:.3px}
+.role-desc{font-size:10px;color:#64748b;margin-top:3px}
+
+.role-icon.user{background:#e0e7ff;color:#3730a3}
+.role-icon.seller{background:#dcfce7;color:#16a34a}
+.role-icon.moder{background:#fef3c7;color:#b45309}
+.role-icon.admin{background:#fee2e2;color:#dc2626}
+
+.role-card.selected .role-icon.user{background:#3730a3;color:#fff}
+.role-card.selected .role-icon.seller{background:#16a34a;color:#fff}
+.role-card.selected .role-icon.moder{background:#b45309;color:#fff}
+.role-card.selected .role-icon.admin{background:#dc2626;color:#fff}
+
+/* Действия */
+.action-row{display:flex;gap:10px;align-items:center;margin-top:16px;padding-top:16px;border-top:1px solid #e2e8f0}
+.action-row .current-role{flex:1;font-size:12px;color:#64748b}
+.action-row .current-role strong{color:#0f172a;font-weight:800;text-transform:uppercase}
+
+.btn{padding:12px 24px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;border-radius:4px;cursor:pointer;border:none;transition:all .2s;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:#2563eb;color:#fff}
+.btn-primary:hover:not(:disabled){background:#1d4ed8}
+.btn-primary:disabled{background:#cbd5e1;color:#94a3b8;cursor:not-allowed}
+.btn-danger{background:#ef4444;color:#fff}
+.btn-danger:hover{background:#dc2626}
+.btn-outline{background:transparent;color:#475569;border:1px solid #cbd5e1}
+.btn-outline:hover{background:#f1f5f9;border-color:#94a3b8}
+
+/* Уведомление */
+.notice{display:none;padding:14px 18px;border-radius:6px;margin-bottom:16px;font-size:13px;font-weight:600;animation:fadeIn .3s ease}
+.notice.active{display:block}
+.notice.success{background:#ecfdf5;border:1px solid #a7f3d0;color:#047857}
+.notice.error{background:#fef2f2;border:1px solid #fca5a5;color:#b91c1c}
+
+/* Пустой результат */
+.empty-state{display:none;padding:40px 20px;text-align:center;color:#94a3b8;font-size:14px;background:#f8fafc;border:2px dashed #cbd5e1;border-radius:8px;margin-top:20px}
+.empty-state.active{display:block}
+.empty-state svg{width:48px;height:48px;fill:#cbd5e1;margin-bottom:12px}
+
+/* Таблица "все пользователи" */
+.section-title{font-size:13px;font-weight:800;text-transform:uppercase;color:#1c3d5a;letter-spacing:1px;margin:0 0 15px;padding-bottom:8px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:8px}
+.section-title::before{content:'';width:3px;height:14px;background:#ef4444;border-radius:1px}
+.users-table{width:100%;border-collapse:collapse;font-size:13px}
+.users-table th{text-align:left;padding:10px 12px;font-size:10px;text-transform:uppercase;color:#64748b;letter-spacing:.5px;border-bottom:2px solid #e2e8f0;font-weight:700}
+.users-table td{padding:12px;border-bottom:1px solid #f1f5f9;color:#0f172a}
+.users-table tr:hover td{background:#f8fafc}
+.users-table .uid{font-family:monospace;color:#64748b;font-size:12px}
+.badge{display:inline-block;padding:3px 10px;border-radius:3px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.badge.user{background:#e0e7ff;color:#3730a3}
+.badge.seller{background:#dcfce7;color:#16a34a}
+.badge.moder{background:#fef3c7;color:#b45309}
+.badge.admin{background:#fee2e2;color:#dc2626}
+.badge.banned{background:#f1f5f9;color:#64748b;text-decoration:line-through}
+
+@media(max-width:900px){
+.main-layout{flex-direction:column;padding:20px;gap:20px}
+.sidebar{width:100%}
+.sidebar::before{display:none}
+.panel-card{padding:20px}
+.nav-links{display:none}
+.search-row{flex-direction:column}
+.search-btn{justify-content:center;padding:14px}
+.user-card{flex-direction:column;align-items:center;text-align:center}
+.user-meta{grid-template-columns:1fr;width:100%}
+.role-grid{grid-template-columns:repeat(2,1fr)}
+.action-row{flex-direction:column;align-items:stretch}
+.users-table{font-size:12px}
+.users-table th,.users-table td{padding:8px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="header-left">
+<div class="logo-hawk"><div class="logo-icon"><span></span><span></span></div>HAWK</div>
+<div class="nav-links">
+<a href="/about_us">О НАС</a>
+<a href="/forum">ФОРУМ</a>
+<a href="/marketplace">МАГАЗИН</a>
+<a href="/auction">АУКЦИОН</a>
+<a href="/topup">ПОПОЛНЕНИЕ</a>
+<a href="/support">ПОДДЕРЖКА</a>
+<a href="/admin" class="active">АДМИН</a>
+</div>
+</div>
+<div class="header-right">
+<span class="admin-badge">ADMIN</span>
+<a href="/profile">ПРОФИЛЬ</a>
+<a href="/logout" class="logout-link">ВЫЙТИ</a>
+</div>
+</header>
+
+<div class="main-layout">
+
+<aside class="sidebar">
+<h1>Админ-панель</h1>
+<p>Управление пользователями корпорации HAWK. Поиск по ID, изменение ролей, блокировка.</p>
+<p>Все действия фиксируются в журнале безопасности. Несанкционированное изменение ролей влечёт блокировку аккаунта администратора.</p>
+
+<div class="info-block">
+<h4><span class="dot"></span>Всего пользователей</h4>
+<p style="font-size:24px;font-weight:900;color:#0f172a;margin-top:4px;"><!-- TOTAL_USERS --> 0</p>
+</div>
+<div class="info-block">
+<h4><span class="dot"></span>Роли</h4>
+<p><strong>user</strong> — базовый доступ<br>
+<strong>seller</strong> — продажи в магазине<br>
+<strong>moder</strong> — модерация форума<br>
+<strong>admin</strong> — полный доступ</p>
+</div>
+<div class="info-block">
+<h4><span class="dot"></span>Внимание</h4>
+<p>Повышение до <strong>admin</strong> необратимо без участия другого администратора.</p>
+</div>
+</aside>
+
+<main class="admin-main">
+
+<div class="panel-card">
+<div class="panel-title">Поиск пользователя</div>
+<div class="panel-sub">По ID, логину или email</div>
+
+<div class="notice" id="notice"></div>
+
+<div class="search-row">
+<div class="search-input-wrap">
+<svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+<input type="text" class="search-input" id="search-input" placeholder="Введите ID, логин или email..." autocomplete="off">
+</div>
+<button class="search-btn" id="search-btn">
+<svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+Найти
+</button>
+</div>
+
+<!-- Результат -->
+<div class="user-result" id="user-result">
+<div class="user-card">
+<div class="user-avatar"></div>
+<div class="user-info">
+<div class="user-name" id="u-name">—</div>
+<div class="user-id" id="u-id">ID: —</div>
+<div class="user-meta">
+<div class="user-meta-row"><span class="label">Логин</span><span class="value" id="u-username">—</span></div>
+<div class="user-meta-row"><span class="label">Email</span><span class="value" id="u-email">—</span></div>
+<div class="user-meta-row"><span class="label">Регистрация</span><span class="value" id="u-created">—</span></div>
+<div class="user-meta-row"><span class="label">Баланс</span><span class="value" id="u-balance">—</span></div>
+</div>
+
+<div class="role-section">
+<label class="role-label">Выберите роль</label>
+<div class="role-grid" id="role-grid">
+<div class="role-card" data-role="user">
+<div class="role-icon user">U</div>
+<div class="role-name">User</div>
+<div class="role-desc">Базовый</div>
+</div>
+<div class="role-card" data-role="seller">
+<div class="role-icon seller">S</div>
+<div class="role-name">Seller</div>
+<div class="role-desc">Продажи</div>
+</div>
+<div class="role-card" data-role="moder">
+<div class="role-icon moder">M</div>
+<div class="role-name">Moder</div>
+<div class="role-desc">Модерация</div>
+</div>
+<div class="role-card" data-role="admin">
+<div class="role-icon admin">A</div>
+<div class="role-name">Admin</div>
+<div class="role-desc">Полный</div>
+</div>
+</div>
+
+<div class="action-row">
+<div class="current-role">Текущая роль: <strong id="u-current-role">—</strong></div>
+<button class="btn btn-danger" id="btn-ban">Заблокировать</button>
+<button class="btn btn-primary" id="btn-save" disabled>Сохранить роль</button>
+</div>
+</div>
+</div>
+</div>
+
+<div class="empty-state" id="empty-state">
+<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+<div>Пользователь не найден. Проверьте ID или логин.</div>
+</div>
+
+</div>
+
+<div class="panel-card">
+<div class="section-title">Все пользователи</div>
+<table class="users-table">
+<thead>
+<tr><th>ID</th><th>Логин</th><th>Роль</th><th>Действие</th></tr>
+</thead>
+<tbody id="users-tbody">
+<!-- USERS_ROWS -->
+</tbody>
+</table>
+</div>
+
+</main>
+</div>
+
+<script>
+/* ============================================================
+   ДЕМО-ДАННЫЕ (в проде — приходят с сервера через JSON)
+   ============================================================ */
+const USERS_DB = [
+    { id: 1, username: 'Warden',   display_name: 'Грот',    email: 'warden@hawk.corp',  role: 'admin',  balance: 0,     created: '01.01.2024' },
+    { id: 2, username: 'Vektor',   display_name: 'Вектор',  email: 'vektor@hawk.corp',  role: 'user',   balance: 12500, created: '15.03.2024' },
+    { id: 3, username: 'Zoya',     display_name: 'Зоя',     email: 'zoya@hawk.corp',    role: 'moder',  balance: 340,   created: '22.05.2024' },
+    { id: 4, username: 'H42',      display_name: 'H42',     email: 'h42@hawk.corp',     role: 'user',   balance: 0,     created: '10.06.2024' },
+    { id: 5, username: 'SellerX',  display_name: 'Продавец', email: 'seller@hawk.corp', role: 'seller', balance: 8900,  created: '01.09.2024' },
+];
+
+/* ============================================================
+   СОСТОЯНИЕ
+   ============================================================ */
+const state = {
+    currentUser: null,   // найденный пользователь
+    selectedRole: null,  // выбранная роль
+};
+
+/* ============================================================
+   ЭЛЕМЕНТЫ
+   ============================================================ */
+const searchInput = document.getElementById('search-input');
+const searchBtn = document.getElementById('search-btn');
+const userResult = document.getElementById('user-result');
+const emptyState = document.getElementById('empty-state');
+const notice = document.getElementById('notice');
+const roleGrid = document.getElementById('role-grid');
+const btnSave = document.getElementById('btn-save');
+const btnBan = document.getElementById('btn-ban');
+
+/* ============================================================
+   УТИЛИТЫ
+   ============================================================ */
+const fmt = n => Number(n).toLocaleString('ru-RU');
+
+function showNotice(text, type = 'success') {
+    notice.textContent = text;
+    notice.className = 'notice active ' + type;
+    setTimeout(() => notice.classList.remove('active'), 4000);
+}
+
+function findUser(query) {
+    const q = query.trim().toLowerCase();
+    if (!q) return null;
+    return USERS_DB.find(u =>
+        String(u.id) === q ||
+        u.username.toLowerCase() === q ||
+        u.email.toLowerCase() === q
+    );
+}
+
+/* ============================================================
+   ПОИСК
+   ============================================================ */
+function doSearch() {
+    const query = searchInput.value.trim();
+    const user = findUser(query);
+
+    userResult.classList.remove('active');
+    emptyState.classList.remove('active');
+
+    if (!user) {
+        emptyState.classList.add('active');
+        return;
+    }
+
+    state.currentUser = user;
+    state.selectedRole = user.role;
+
+    // Заполняем карточку
+    document.getElementById('u-name').textContent = user.display_name;
+    document.getElementById('u-id').textContent = 'ID: ' + user.id;
+    document.getElementById('u-username').textContent = user.username;
+    document.getElementById('u-email').textContent = user.email;
+    document.getElementById('u-created').textContent = user.created;
+    document.getElementById('u-balance').textContent = fmt(user.balance) + ' $';
+    document.getElementById('u-current-role').textContent = user.role;
+
+    // Подсвечиваем текущую роль
+    roleGrid.querySelectorAll('.role-card').forEach(c => {
+        c.classList.toggle('selected', c.dataset.role === user.role);
+    });
+
+    btnSave.disabled = true; // пока роль не изменена
+
+    userResult.classList.add('active');
+}
+
+searchBtn.addEventListener('click', doSearch);
+searchInput.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+
+/* ============================================================
+   ВЫБОР РОЛИ
+   ============================================================ */
+roleGrid.addEventListener('click', e => {
+    const card = e.target.closest('.role-card');
+    if (!card) return;
+    if (!state.currentUser) return;
+
+    state.selectedRole = card.dataset.role;
+    roleGrid.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+
+    // Активируем кнопку только если роль реально изменилась
+    btnSave.disabled = state.selectedRole === state.currentUser.role;
+});
+
+/* ============================================================
+   СОХРАНЕНИЕ РОЛИ
+   ============================================================ */
+btnSave.addEventListener('click', () => {
+    if (!state.currentUser || !state.selectedRole) return;
+    if (state.selectedRole === state.currentUser.role) return;
+
+    const oldRole = state.currentUser.role;
+    state.currentUser.role = state.selectedRole;
+    document.getElementById('u-current-role').textContent = state.selectedRole;
+
+    // Обновляем таблицу
+    const row = document.querySelector(`#users-tbody tr[data-uid="${state.currentUser.id}"]`);
+    if (row) {
+        const badge = row.querySelector('.badge');
+        if (badge) {
+            badge.className = 'badge ' + state.selectedRole;
+            badge.textContent = state.selectedRole;
+        }
+    }
+
+    showNotice(`Роль пользователя ${state.currentUser.username} изменена: ${oldRole} → ${state.selectedRole}`, 'success');
+    btnSave.disabled = true;
+});
+
+/* ============================================================
+   БЛОКИРОВКА
+   ============================================================ */
+btnBan.addEventListener('click', () => {
+    if (!state.currentUser) return;
+    const u = state.currentUser;
+    if (u.role === 'admin') {
+        showNotice('Нельзя заблокировать администратора', 'error');
+        return;
+    }
+    if (!confirm(`Заблокировать пользователя ${u.username}?`)) return;
+
+    u.role = 'banned';
+    document.getElementById('u-current-role').textContent = 'banned';
+    const row = document.querySelector(`#users-tbody tr[data-uid="${u.id}"]`);
+    if (row) {
+        const badge = row.querySelector('.badge');
+        if (badge) {
+            badge.className = 'badge banned';
+            badge.textContent = 'banned';
+        }
+    }
+    showNotice(`Пользователь ${u.username} заблокирован`, 'success');
+});
+
+/* ============================================================
+   РЕНДЕР ТАБЛИЦЫ ВСЕХ ПОЛЬЗОВАТЕЛЕЙ
+   ============================================================ */
+function renderUsersTable() {
+    const tbody = document.getElementById('users-tbody');
+    tbody.innerHTML = USERS_DB.map(u => `
+        <tr data-uid="${u.id}">
+            <td class="uid">${u.id}</td>
+            <td><strong>${u.username}</strong></td>
+            <td><span class="badge ${u.role}">${u.role}</span></td>
+            <td>
+                <button class="btn btn-outline" style="padding:6px 12px;font-size:10px;" onclick="quickSelect(${u.id})">
+                    Выбрать
+                </button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function quickSelect(id) {
+    searchInput.value = id;
+    doSearch();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+renderUsersTable();
+</script>
+</body>
+</html>
